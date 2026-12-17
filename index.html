@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Sabit &amp; Riya - Adventure Ride</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+    <style>
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
+        body {
+            margin: 0; overflow: hidden; font-family: sans-serif;
+            background: #000; touch-action: none;
+        }
+        #lobby {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            color: #fff; background: rgba(12, 16, 24, 0.94); padding: 22px; border-radius: 16px;
+            text-align: center; z-index: 25; border: 1px solid rgba(255,255,255,0.16);
+            width: 340px; max-width: 92vw; max-height: 92vh; overflow-y: auto;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.75);
+        }
+        input, button {
+            padding: 11px 14px; margin: 6px 0; border-radius: 10px;
+            border: none; font-size: 15px; width: 100%;
+        }
+        input { background: #1e2430; color: #fff; border: 1px solid #3a4458; user-select: text; }
+        button {
+            background: #ff4757; color: white; cursor: pointer;
+            font-weight: bold; transition: 0.2s;
+        }
+        button:active { transform: scale(0.97); }
+        button:hover { background: #ff6b81; }
+        .char-row { display: flex; gap: 10px; margin: 8px 0 12px; }
+        .char-btn {
+            flex: 1; background: #232a38; border: 2px solid #3c465c;
+            color: #cfd8ea; padding: 10px 8px; border-radius: 10px; cursor: pointer;
+        }
+        .char-btn.active {
+            background: rgba(255, 71, 87, 0.24); border-color: #ff4757; color: #fff;
+        }
+        .mode-btn { background: #1e90ff; }
+        .mode-btn:hover { background: #3aa0ff; }
+        .solo-btn { background: #2ed573; color: #09130d; }
+        .solo-btn:hover { background: #48e589; }
+
+        #canvas-container { width: 100vw; height: 100vh; display: none; }
+
+        #ui {
+            position: absolute; top: 10px; left: 10px; color: white; pointer-events: none;
+            font-family: monospace; font-size: 15px; text-shadow: 2px 2px 6px rgba(0,0,0,0.9); z-index: 12;
+        }
+        #status {
+            font-size: 12px; color: #ffdd59; margin-top: 4px; max-width: 52vw;
+            background: rgba(0,0,0,0.5); padding: 5px 8px; border-radius: 8px;
+        }
+
+        /* ওপরে ছোট টাইপিং বক্স + সাউন্ড বাটন */
+        #top-chat-bar {
+            position: fixed; top: 10px; right: 10px;
+            display: none; align-items: center; gap: 5px;
+            z-index: 16; background: rgba(12, 16, 24, 0.78);
+            padding: 4px 6px; border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.22); backdrop-filter: blur(6px);
+        }
+        #chat-input {
+            width: 125px; padding: 5px 8px; margin: 0; font-size: 12px;
+            border-radius: 7px; background: #1a2130; color: #fff; border: 1px solid #3b465c;
+        }
+        .mini-btn {
+            width: auto; padding: 5px 8px; margin: 0; font-size: 11px;
+            border-radius: 7px; background: #1e90ff; color: #fff;
+        }
+        .mini-btn.muted { background: #57606f; }
+
+        /* ডান পাশে অন-স্ক্রিন কন্ট্রোল কার্সার (D-Pad) */
+        #mobile-controls {
+            position: fixed; right: 18px; bottom: 22px;
+            display: none; flex-direction: column; align-items: center; gap: 8px;
+            z-index: 15; touch-action: none;
+        }
+        .dpad-middle { display: flex; align-items: center; gap: 8px; }
+        .ctrl-btn {
+            width: 58px; height: 58px; border-radius: 16px;
+            background: rgba(18, 24, 38, 0.72);
+            border: 1.5px solid rgba(255, 255, 255, 0.32);
+            color: #fff; font-size: 22px; font-weight: bold;
+            display: flex; align-items: center; justify-content: center;
+            backdrop-filter: blur(6px); box-shadow: 0 8px 20px rgba(0,0,0,0.45);
+            margin: 0; padding: 0;
+        }
+        .ctrl-btn.pressed, .ctrl-btn:active {
+            background: rgba(255, 71, 87, 0.85);
+            border-color: #fff;
+            transform: scale(0.93);
+        }
+
+        /* বাম নিচে ছোট টিল্ট (Gyro) টগল বাটন */
+        #gyro-toggle {
+            position: fixed; left: 14px; bottom: 22px;
+            display: none; z-index: 15; width: auto; padding: 9px 12px;
+            font-size: 12px; border-radius: 10px;
+            background: rgba(18, 24, 38, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+        }
+
+        .name-tag {
+            position: absolute; transform: translate(-50%, -100%);
+            padding: 3px 9px; border-radius: 7px; font-size: 12px; font-weight: bold;
+            color: #fff; background: rgba(10, 14, 22, 0.78);
+            border: 1px solid rgba(255, 255, 255, 0.28);
+            pointer-events: none; white-space: nowrap; display: none; z-index: 8;
+        }
+    </style>
+</head>
+<body>
+
+<div id="lobby">
+    <h2 style="color: #ff4757; margin: 0 0 4px;">Sabit &amp; Riya Ride</h2>
+    <div style="font-size: 12px; color: #a4b0be; margin-bottom: 10px;">মোবাইল-ফ্রেন্ডলি হর্স রাইডিং</div>
+
+    <div class="char-row">
+        <button type="button" id="btn-sabit" class="char-btn active" onclick="selectCharacter('Sabit')">
+            ছেলে: Sabit<br><span style="font-size:11px; opacity:0.8;">কালো ঘোড়া</span>
+        </button>
+        <button type="button" id="btn-riya" class="char-btn" onclick="selectCharacter('Riya')">
+            মেয়ে: Riya<br><span style="font-size:11px; opacity:0.8;">সাদা ঘোড়া</span>
+        </button>
+    </div>
+
+    <button type="button" class="solo-btn" onclick="startSinglePlayer()">একা খেলুন (Single Ride)</button>
+    <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.12); margin: 12px 0;">
+
+    <button type="button" class="mode-btn" onclick="startHost()">হোস্ট গেম (রুম কোড তৈরি)</button>
+    <input type="text" id="roomInput" placeholder="বন্ধুর রুম কোড দিন">
+    <button type="button" onclick="startJoin()">জয়েন গেম</button>
+    <p id="roomCodeDisplay" style="color: #00d2d3; font-weight: bold; font-size: 13px; word-break: break-all; margin: 6px 0 0;"></p>
+</div>
+
+<div id="ui">
+    <div id="timer">টাইম: ০৫:০০</div>
+    <div id="status">ডান পাশের বাটন দিয়ে ঘোড়া চালান!</div>
+</div>
+
+<div id="top-chat-bar">
+    <input type="text" id="chat-input" placeholder="কিছু লিখুন..." maxlength="120">
+    <button type="button" class="mini-btn" onclick="sendChatMessage()">বলুন</button>
+    <button type="button" id="sound-btn" class="mini-btn" onclick="toggleSound()">🔊</button>
+</div>
+
+<button type="button" id="gyro-toggle" onclick="toggleGyro()">টিল্ট (Gyro): অফ</button>
+
+<div id="mobile-controls">
+    <button type="button" id="btn-up" class="ctrl-btn" aria-label="Forward">▲</button>
+    <div class="dpad-middle">
+        <button type="button" id="btn-left" class="ctrl-btn" aria-label="Left">◀</button>
+        <button type="button" id="btn-down" class="ctrl-btn" aria-label="Backward">▼</button>
+        <button type="button" id="btn-right" class="ctrl-btn" aria-label="Right">▶</button>
+    </div>
+</div>
+
+<div id="tag-sabit" class="name-tag">Sabit</div>
+<div id="tag-riya" class="name-tag">Riya</div>
+
+<div id="canvas-container"></div>
+
+<script>
+let selectedChar = 'Sabit';
+let peer, conn;
+let isMultiplayer = false;
+let sabitGroup, riyaGroup;
+let playerGroup, remoteGroup;
+let scene, camera, renderer;
+let clock = new THREE.Clock();
+let gameTimer = 300;
+let gameActive = false;
+let obstacles = [];
+let moveSpeed = 14;
+let isStopped = false;
+let gallopPhase = 0;
+
+// কন্ট্রোল ও অডিও স্টেট
+const controls = { up: false, down: false, left: false, right: false };
+let gyroEnabled = false;
+let tiltX = 0;
+let tiltY = 0;
+
+let audioCtx = null;
+let soundEnabled = true;
+let ambientGain = null;
+let stepSoundTimer = 0;
+let birdSoundTimer = 3;
+let neighSoundTimer = 9;
+
+function ensureAudio() {
+    if (!audioCtx) {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        audioCtx = new Ctx();
+    }
+    if (audioCtx.state === 'suspended') {
+        audioCtx.resume().catch(() => {});
+    }
+    if (soundEnabled && !ambientGain) {
+        startWaterfallAmbient();
+    }
+    return audioCtx;
+}
+
+function toggleSound() {
+    soundEnabled = !soundEnabled;
+    const btn = document.getElementById('sound-btn');
+    if (soundEnabled) {
+        btn.innerText = '🔊';
+        btn.classList.remove('muted');
+        ensureAudio();
+        if (ambientGain && audioCtx) {
+            ambientGain.gain.setTargetAtTime(0.045, audioCtx.currentTime, 0.1);
+        }
+    } else {
+        btn.innerText = '🔇';
+        btn.classList.add('muted');
+        if (ambientGain && audioCtx) {
+            ambientGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.1);
+        }
+        if ('speechSynthesis' in window) {
+            window.speechSynthesis.cancel();
+        }
+    }
+}
+
+// ঝরনার অবিরাম শব্দ (Filtered Pink/White Noise)
+function startWaterfallAmbient() {
+    if (!audioCtx || ambientGain) return;
+    const bufferSize = audioCtx.sampleRate * 2;
+    const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const data = noiseBuffer.getChannelData(0);
+    let b0 = 0, b1 = 0, b2 = 0;
+    for (let i = 0; i < bufferSize; i++) {
+        const white = Math.random() * 2 - 1;
+        b0 = 0.997 * b0 + white * 0.029;
+        b1 = 0.985 * b1 + white * 0.032;
+        b2 = 0.950 * b2 + white * 0.048;
+        data[i] = (b0 + b1 + b2 + white * 0.12) * 0.35;
+    }
+
+    const src = audioCtx.createBufferSource();
+    src.buffer = noiseBuffer;
+    src.loop = true;
+
+    const filter = audioCtx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.value = 650;
+    filter.Q.value = 0.6;
+
+    ambientGain = audioCtx.createGain();
+    ambientGain.gain.value = soundEnabled ? 0.045 : 0.0001;
+
+    src.connect(filter);
+    filter.connect(ambientGain);
+    ambientGain.connect(audioCtx.destination);
+    src.start();
+}
+
+// ঘোড়ার খুরের শব্দ
+function playHoofStep() {
+    if (!soundEnabled) return;
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(145 + Math.random() * 30, now);
+    osc.frequency.exponentialRampToValueAtTime(48, now + 0.08);
+    gain.gain.setValueAtTime(0.14, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.09);
+}
+
+// ঘোড়ার ডাক (Neigh)
+function playHorseNeigh() {
+    if (!soundEnabled) return;
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const lfo = ctx.createOscillator();
+    const lfoGain = ctx.createGain();
+    const gain = ctx.createGain();
+
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(340, now);
+    osc.frequency.linearRampToValueAtTime(520, now + 0.14);
+    osc.frequency.exponentialRampToValueAtTime(210, now + 0.55);
+
+    lfo.frequency.value = 18;
+    lfoGain.gain.value = 35;
+    lfo.connect(lfoGain);
+    lfoGain.connect(osc.frequency);
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'lowpass';
+    filter.frequency.value = 1400;
+
+    gain.gain.setValueAtTime(0.001, now);
+    gain.gain.linearRampToValueAtTime(0.12, now + 0.08);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+
+    lfo.start(now);
+    osc.start(now);
+    lfo.stop(now + 0.6);
+    osc.stop(now + 0.6);
+}
+
+// পাখির ডাক
+function playBirdChirp() {
+    if (!soundEnabled) return;
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+    for (let i = 0; i < 2; i++) {
+        const t = now + i * 0.14;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(1900 + Math.random() * 500, t);
+        osc.frequency.exponentialRampToValueAtTime(2800 + Math.random() * 600, t + 0.09);
+        gain.gain.setValueAtTime(0.001, t);
+        gain.gain.linearRampToValueAtTime(0.06, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t);
+        osc.stop(t + 0.12);
+    }
+}
+
+// বাঘ/হাতি/সাপ/ব্রিজ/উইন সাউন্ড ইফেক্ট
+function playElementSound(type) {
+    if (!soundEnabled) return;
+    const ctx = ensureAudio();
+    if (!ctx) return;
+    const now = ctx.currentTime;
+
+    if (type === 'tiger') {
+        playHorseNeigh();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(135, now);
+        osc.frequency.linearRampToValueAtTime(72, now + 0.45);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.5);
+    } else if (type === 'elephant') {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(260, now);
+        osc.frequency.exponentialRampToValueAtTime(680, now + 0.25);
+        osc.frequency.exponentialRampToValueAtTime(420, now + 0.55);
+        gain.gain.setValueAtTime(0.12, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.6);
+    } else if (type === 'snake') {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.setValueAtTime(3200, now);
+        osc.frequency.exponentialRampToValueAtTime(1500, now + 0.28);
+        gain.gain.setValueAtTime(0.09, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.32);
+    } else if (type === 'bridge') {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'square';
+        osc.frequency.setValueAtTime(110, now);
+        osc.frequency.exponentialRampToValueAtTime(55, now + 0.25);
+        gain.gain.setValueAtTime(0.1, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.3);
+    } else if (type === 'win') {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, idx) => {
+            const t = now + idx * 0.14;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, t);
+            gain.gain.setValueAtTime(0.12, t);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.36);
+        });
+    }
+}
+
+// টাইপ করা লেখা বিপরীত ক্যারেক্টারের ভয়েসে (ছেলে হলে পুরুষ কণ্ঠ, মেয়ে হলে নারী কণ্ঠ) বলানো
+function speakAsOppositeCharacter(text, senderChar) {
+    if (!soundEnabled || !text) return;
+    if (!('speechSynthesis' in window)) return;
+
+    const oppositeIsMale = senderChar === 'Riya'; // Riya লিখলে Sabit (ছেলে) বলবে, Sabit লিখলে Riya (মেয়ে) বলবে
+    const utter = new SpeechSynthesisUtterance(text);
+
+    const voices = window.speechSynthesis.getVoices();
+    if (voices && voices.length > 0) {
+        const femaleHints = ['female', 'woman', 'zira', 'samantha', 'victoria', 'google uk english female', 'siri'];
+        const maleHints = ['male', 'man', 'david', 'daniel', 'mark', 'google uk english male'];
+        const hints = oppositeIsMale ? maleHints : femaleHints;
+
+        const chosen =
+            voices.find(v => hints.some(h => v.name.toLowerCase().includes(h))) ||
+            voices[0];
+        if (chosen) utter.voice = chosen;
+    }
+
+    utter.pitch = oppositeIsMale ? 0.78 : 1.32;
+    utter.rate = 0.98;
+    window.speechSynthesis.cancel();
+    window.speechSynthesis.speak(utter);
+}
+
+function sendChatMessage() {
+    const input = document.getElementById('chat-input');
+    const msg = input.value.trim();
+    if (!msg) return;
+    ensureAudio();
+
+    const speakerLabel = selectedChar === 'Sabit' ? 'Riya (ভয়েস)' : 'Sabit (ভয়েস)';
+    document.getElementById('status').innerText = `${speakerLabel}: "${msg}"`;
+    speakAsOppositeCharacter(msg, selectedChar);
+
+    if (conn && conn.open) {
+        conn.send({ type: 'chat', text: msg, sender: selectedChar });
+    }
+    input.value = '';
+}
+
+function selectCharacter(charName) {
+    selectedChar = charName;
+    document.getElementById('btn-sabit').classList.toggle('active', charName === 'Sabit');
+    document.getElementById('btn-riya').classList.toggle('active', charName === 'Riya');
+}
+
+function startSinglePlayer() {
+    ensureAudio();
+    isMultiplayer = false;
+    setupUIForGame();
+    init3D(false);
+    setupObstacles();
+    gameActive = true;
+}
+
+function startHost() {
+    ensureAudio();
+    isMultiplayer = true;
+    peer = new Peer();
+    peer.on('open', (id) => {
+        document.getElementById('roomCodeDisplay').innerText = "আপনার রুম কোড: " + id;
+    });
+    peer.on('connection', (connection) => {
+        conn = connection;
+        setupConnection();
+    });
+}
+
+function startJoin() {
+    ensureAudio();
+    const targetId = document.getElementById('roomInput').value.trim();
+    if (!targetId) return;
+    isMultiplayer = true;
+    peer = new Peer();
+    peer.on('open', () => {
+        conn = peer.connect(targetId);
+        setupConnection();
+    });
+}
+
+function setupConnection() {
+    conn.on('open', () => {
+        setupUIForGame();
+        init3D(true);
+        setupObstacles();
+        gameActive = true;
+    });
+
+    conn.on('data', (data) => {
+        if (data.type === 'move' && remoteGroup) {
+            remoteGroup.position.set(data.x, data.y, data.z);
+            remoteGroup.userData.animTime += 0.25;
+            animateHorseAndRider(remoteGroup, remoteGroup.userData.animTime);
+        }
+        if (data.type === 'chat' && data.text) {
+            const speakerLabel = data.sender === 'Sabit' ? 'Riya (ভয়েস)' : 'Sabit (ভয়েস)';
+            document.getElementById('status').innerText = `${speakerLabel}: "${data.text}"`;
+            speakAsOppositeCharacter(data.text, data.sender);
+        }
+        if (data.type === 'win') {
+            gameActive = false;
+            playElementSound('win');
+            document.getElementById('status').innerText = "কনগ্রাচুলেশন! Sabit ও Riya গন্তব্যে পৌঁছেছেন! ডিনার ও ফুলের তোড়া প্রস্তুত!";
+        }
+    });
+}
+
+function setupUIForGame() {
+    document.getElementById('lobby').style.display = 'none';
+    document.getElementById('canvas-container').style.display = 'block';
+    document.getElementById('top-chat-bar').style.display = 'flex';
+    document.getElementById('mobile-controls').style.display = 'flex';
+    document.getElementById('gyro-toggle').style.display = 'block';
+    document.getElementById('tag-sabit').style.display = 'block';
+    if (isMultiplayer) {
+        document.getElementById('tag-riya').style.display = 'block';
+    }
+    bindControlButtons();
+}
+
+function bindControlButtons() {
+    const map = [
+        { id: 'btn-up', key: 'up' },
+        { id: 'btn-down', key: 'down' },
+        { id: 'btn-left', key: 'left' },
+        { id: 'btn-right', key: 'right' }
+    ];
+
+    map.forEach(({ id, key }) => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+
+        const press = (e) => {
+            e.preventDefault();
+            ensureAudio();
+            controls[key] = true;
+            btn.classList.add('pressed');
+        };
+        const release = (e) => {
+            e.preventDefault();
+            controls[key] = false;
+            btn.classList.remove('pressed');
+        };
+
+        btn.addEventListener('pointerdown', press);
+        btn.addEventListener('pointerup', release);
+        btn.addEventListener('pointerleave', release);
+        btn.addEventListener('pointercancel', release);
+    });
+
+    const chatInput = document.getElementById('chat-input');
+    if (chatInput) {
+        chatInput.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                sendChatMessage();
+            }
+        });
+    }
+
+    window.addEventListener('keydown', (e) => {
+        if (document.activeElement === chatInput) return;
+        if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') controls.up = true;
+        if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') controls.down = true;
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') controls.left = true;
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') controls.right = true;
+    });
+
+    window.addEventListener('keyup', (e) => {
+        if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') controls.up = false;
+        if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') controls.down = false;
+        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') controls.left = false;
+        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') controls.right = false;
+    });
+}
+
+function toggleGyro() {
+    ensureAudio();
+    const btn = document.getElementById('gyro-toggle');
+    if (gyroEnabled) {
+        gyroEnabled = false;
+        tiltX = 0;
+        tiltY = 0;
+        btn.innerText = "টিল্ট (Gyro): অফ";
+        return;
+    }
+
+    const enableListener = () => {
+        window.addEventListener('deviceorientation', handleDeviceOrientation, true);
+        gyroEnabled = true;
+        btn.innerText = "টিল্ট (Gyro): অন";
+    };
+
+    if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
+        DeviceOrientationEvent.requestPermission()
+            .then((res) => {
+                if (res === 'granted') enableListener();
+                else btn.innerText = "টিল্ট অনুমতি মেলেনি";
+            })
+            .catch(() => {
+                btn.innerText = "টিল্ট অনুমোদন হয়নি";
+            });
+    } else if ('DeviceOrientationEvent' in window) {
+        enableListener();
+    } else {
+        btn.innerText = "টিল্ট সাপোর্ট নেই";
+    }
+}
+
+function handleDeviceOrientation(e) {
+    if (!gyroEnabled) return;
+    const g = e.gamma || 0;
+    const b = e.beta || 45;
+    tiltX = Math.max(-1, Math.min(1, g / 25));
+    const deltaBeta = b - 45;
+    tiltY = Math.max(-1, Math.min(1, deltaBeta / 25));
+}
+
+function createGroundTexture() {
+    const canvas = document.createElement('canvas');
+    canvas.width = 256;
+    canvas.height = 256;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#2d6a32';
+    ctx.fillRect(0, 0, 256, 256);
+
+    for (let i = 0; i < 2000; i++) {
+        const x = Math.random() * 256;
+        const y = Math.random() * 256;
+        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(72, 145, 62, 0.35)' : 'rgba(24, 62, 28, 0.35)';
+        ctx.fillRect(x, y, 2, 4);
+    }
+    const tex = new THREE.CanvasTexture(canvas);
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(45, 220);
+    return tex;
+}
+
+function createRiderCharacter(isMale) {
+    const rider = new THREE.Group();
+
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xf0be8c, roughness: 0.55, metalness: 0.02 });
+    const shirtMat = new THREE.MeshStandardMaterial({
+        color: isMale ? 0x1b4f72 : 0xc0392b,
+        roughness: 0.65,
+        metalness: 0.05
+    });
+    const pantsMat = new THREE.MeshStandardMaterial({
+        color: isMale ? 0x2c3e50 : 0x34495e,
+        roughness: 0.75,
+        metalness: 0.05
+    });
+    const hairMat = new THREE.MeshStandardMaterial({
+        color: isMale ? 0x1c140d : 0x2b1810,
+        roughness: 0.6,
+        metalness: 0.05
+    });
+
+    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.82, 0.38), shirtMat);
+    torso.position.set(0, 2.12, 0.05);
+    torso.castShadow = true;
+    rider.add(torso);
+
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.25, 18, 18), skinMat);
+    head.position.set(0, 2.78, 0.05);
+    head.castShadow = true;
+    rider.add(head);
+
+    const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.265, 18, 18), hairMat);
+    hairCap.position.set(0, 2.83, 0.08);
+    hairCap.scale.set(1.02, 0.95, 1.05);
+    hairCap.castShadow = true;
+    rider.add(hairCap);
+
+    if (!isMale) {
+        const backHair = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.55, 0.16), hairMat);
+        backHair.position.set(0, 2.52, 0.25);
+        backHair.castShadow = true;
+        rider.add(backHair);
+    }
+
+    const armGeo = new THREE.BoxGeometry(0.14, 0.52, 0.14);
+    const leftArm = new THREE.Mesh(armGeo, shirtMat);
+    leftArm.position.set(-0.35, 2.02, -0.12);
+    leftArm.rotation.x = -0.55;
+    leftArm.castShadow = true;
+    rider.add(leftArm);
+
+    const rightArm = new THREE.Mesh(armGeo, shirtMat);
+    rightArm.position.set(0.35, 2.02, -0.12);
+    rightArm.rotation.x = -0.55;
+    rightArm.castShadow = true;
+    rider.add(rightArm);
+
+    const legGeo = new THREE.BoxGeometry(0.16, 0.55, 0.18);
+    const leftLeg = new THREE.Mesh(legGeo, pantsMat);
+    leftLeg.position.set(-0.44, 1.48, 0.06);
+    leftLeg.castShadow = true;
+    rider.add(leftLeg);
+
+    const rightLeg = new THREE.Mesh(legGeo, pantsMat);
+    rightLeg.position.set(0.44, 1.48, 0.06);
+    rightLeg.castShadow = true;
+    rider.add(rightLeg);
+
+    return rider;
+}
+
+function createHorseAndRider(horseHex, isMale, name) {
+    const group = new THREE.Group();
+
+    const horseMat = new THREE.MeshStandardMaterial({
+        color: horseHex,
+        roughness: 0.42,
+        metalness: 0.08
+    });
+    const maneMat = new THREE.MeshStandardMaterial({
+        color: isMale ? 0x090909 : 0xd8dce3,
+        roughness: 0.75,
+        metalness: 0.05
+    });
+    const saddleMat = new THREE.MeshStandardMaterial({
+        color: 0x5c2c16,
+        roughness: 0.6,
+        metalness: 0.1
+    });
+
+    const body = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.92, 2.05), horseMat);
+    body.position.set(0, 1.28, 0);
+    body.castShadow = true;
+    body.receiveShadow = true;
+    group.add(body);
+
+    const saddle = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.18, 0.72), saddleMat);
+    saddle.position.set(0, 1.76, 0.05);
+    saddle.castShadow = true;
+    group.add(saddle);
+
+    const neck = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.78, 0.58), horseMat);
+    neck.position.set(0, 1.78, -0.92);
+    neck.rotation.x = 0.45;
+    neck.castShadow = true;
+    group.add(neck);
+
+    const head = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.44, 0.82), horseMat);
+    head.position.set(0, 2.12, -1.35);
+    head.rotation.x = 0.25;
+    head.castShadow = true;
+    group.add(head);
+
+    const mane = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.65, 0.5), maneMat);
+    mane.position.set(0, 1.92, -0.82);
+    mane.rotation.x = 0.45;
+    group.add(mane);
+
+    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.85, 0.16), maneMat);
+    tail.position.set(0, 1.15, 1.12);
+    tail.rotation.x = 0.25;
+    tail.castShadow = true;
+    group.add(tail);
+
+    const legGeo = new THREE.BoxGeometry(0.2, 0.92, 0.22);
+    const legConfigs = [
+        { name: 'fl', x: -0.3, y: 0.88, z: -0.75 },
+        { name: 'fr', x:  0.3, y: 0.88, z: -0.75 },
+        { name: 'bl', x: -0.3, y: 0.88, z:  0.75 },
+        { name: 'br', x:  0.3, y: 0.88, z:  0.75 }
+    ];
+    const legs = {};
+    legConfigs.forEach(cfg => {
+        const pivot = new THREE.Group();
+        pivot.position.set(cfg.x, cfg.y, cfg.z);
+        const mesh = new THREE.Mesh(legGeo, horseMat);
+        mesh.position.set(0, -0.44, 0);
+        mesh.castShadow = true;
+        pivot.add(mesh);
+        group.add(pivot);
+        legs[cfg.name] = pivot;
+    });
+
+    const rider = createRiderCharacter(isMale);
+    group.add(rider);
+
+    group.userData = { name, legs, rider, animTime: 0 };
+    return group;
+}
+
+function animateHorseAndRider(group, t) {
+    if (!group || !group.userData.legs) return;
+    const { fl, fr, bl, br } = group.userData.legs;
+    const swing = Math.sin(t) * 0.45;
+    fl.rotation.x = swing;
+    br.rotation.x = swing;
+    fr.rotation.x = -swing;
+    bl.rotation.x = -swing;
+
+    if (group.userData.rider) {
+        group.userData.rider.position.y = Math.abs(Math.sin(t)) * 0.06;
+    }
+}
+
+function init3D(withGuest) {
+    scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x8ecae6);
+    scene.fog = new THREE.FogExp2(0x8ecae6, 0.0032);
+
+    camera = new THREE.PerspectiveCamera(74, window.innerWidth / window.innerHeight, 0.1, 1000);
+
+    renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.06;
+    document.getElementById('canvas-container').appendChild(renderer.domElement);
+
+    const hemiLight = new THREE.HemisphereLight(0xe0f4ff, 0x2d6a32, 0.78);
+    scene.add(hemiLight);
+
+    const dirLight = new THREE.DirectionalLight(0xfff3d6, 1.15);
+    dirLight.position.set(30, 50, 25);
+    dirLight.castShadow = true;
+    dirLight.shadow.mapSize.width = 1024;
+    dirLight.shadow.mapSize.height = 1024;
+    dirLight.shadow.camera.near = 2;
+    dirLight.shadow.camera.far = 180;
+    const d = 45;
+    dirLight.shadow.camera.left = -d;
+    dirLight.shadow.camera.right = d;
+    dirLight.shadow.camera.top = d;
+    dirLight.shadow.camera.bottom = -d;
+    scene.add(dirLight);
+
+    const groundTex = createGroundTexture();
+    const ground = new THREE.Mesh(
+        new THREE.PlaneGeometry(240, 1000),
+        new THREE.MeshStandardMaterial({ map: groundTex, roughness: 0.85, metalness: 0.04 })
+    );
+    ground.rotation.x = -Math.PI / 2;
+    ground.position.z = -300;
+    ground.receiveShadow = true;
+    scene.add(ground);
+
+    const sea = new THREE.Mesh(
+        new THREE.PlaneGeometry(160, 1000),
+        new THREE.MeshStandardMaterial({ color: 0x1d70b8, roughness: 0.25, metalness: 0.35 })
+    );
+    sea.rotation.x = -Math.PI / 2;
+    sea.position.set(-65, -0.05, -300);
+    scene.add(sea);
+
+    const mountainMat = new THREE.MeshStandardMaterial({ color: 0x4a5d68, roughness: 0.9, metalness: 0.05 });
+    for (let i = 0; i < 8; i++) {
+        const m = new THREE.Mesh(new THREE.ConeGeometry(28 + (i % 3) * 8, 36 + (i % 4) * 9, 6), mountainMat);
+        m.position.set(55 + (i % 2) * 14, 16, -35 - i * 48);
+        m.castShadow = true;
+        scene.add(m);
+    }
+
+    sabitGroup = createHorseAndRider(0x161618, true, "Sabit");
+    sabitGroup.position.set(1.4, 0, 0);
+    scene.add(sabitGroup);
+
+    if (withGuest) {
+        riyaGroup = createHorseAndRider(0xf5f6f8, false, "Riya");
+        riyaGroup.position.set(-1.4, 0, 0);
+        scene.add(riyaGroup);
+    }
+
+    if (selectedChar === 'Sabit') {
+        playerGroup = sabitGroup;
+        remoteGroup = withGuest ? riyaGroup : null;
+    } else {
+        playerGroup = withGuest ? riyaGroup : createHorseAndRider(0xf5f6f8, false, "Riya");
+        if (!withGuest) {
+            scene.remove(sabitGroup);
+            sabitGroup = null;
+            playerGroup.position.set(0, 0, 0);
+            scene.add(playerGroup);
+            riyaGroup = playerGroup;
+        }
+        remoteGroup = withGuest ? sabitGroup : null;
+    }
+
+    updateCameraFollow();
+    animate();
+}
+
+function setupObstacles() {
+    createObstacle('tiger', 0xe67e22, new THREE.Vector3(2.2, 0.8, -32), "বাঘ সামনে! ঘোড়া ভয় পেয়ে দাঁড়িয়ে গেছে।", true);
+    createObstacle('elephant', 0x5d6d7e, new THREE.Vector3(-2.2, 1.1, -65), "হাতি দাঁড়িয়ে আছে! পাশ কাটিয়ে সাবধানে চলুন।", false);
+    createObstacle('snake', 0x27ae60, new THREE.Vector3(1.2, 0.35, -105), "রাস্তায় সাপ! সাবধানে পার হোন।", false);
+
+    const bridge = new THREE.Mesh(
+        new THREE.BoxGeometry(7, 0.5, 11),
+        new THREE.MeshStandardMaterial({ color: 0x7e4a27, roughness: 0.82, metalness: 0.05 })
+    );
+    bridge.position.set(0, 0.25, -150);
+    bridge.castShadow = true;
+    bridge.receiveShadow = true;
+    scene.add(bridge);
+    obstacles.push({ mesh: bridge, kind: 'bridge', message: "ভাঙ্গা ব্রিজ! সাবধানে পার হোন।", stopsPlayer: false, passed: false });
+
+    const finish = new THREE.Mesh(
+        new THREE.BoxGeometry(22, 1, 1.2),
+        new THREE.MeshStandardMaterial({ color: 0xff4757, roughness: 0.4, metalness: 0.2 })
+    );
+    finish.position.set(0, 0.5, -200);
+    finish.castShadow = true;
+    finish.receiveShadow = true;
+    scene.add(finish);
+}
+
+function createObstacle(kind, color, pos, message, stopsPlayer) {
+    const mesh = new THREE.Mesh(
+        new THREE.BoxGeometry(1.6, 1.6, 1.6),
+        new THREE.MeshStandardMaterial({ color, roughness: 0.5, metalness: 0.1 })
+    );
+    mesh.position.copy(pos);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
+    scene.add(mesh);
+    obstacles.push({ mesh, kind, message, stopsPlayer, passed: false });
+}
+
+function updatePlayerMovement(dt) {
+    if (!gameActive || isStopped || !playerGroup) return;
+
+    let dx = 0;
+    let dz = 0;
+
+    if (controls.left) dx -= 1;
+    if (controls.right) dx += 1;
+    if (controls.up) dz -= 1;
+    if (controls.down) dz += 1;
+
+    if (gyroEnabled) {
+        if (Math.abs(tiltX) > 0.15) dx += tiltX;
+        if (Math.abs(tiltY) > 0.15) dz += tiltY;
+    }
+
+    const len = Math.hypot(dx, dz);
+    if (len > 0.05) {
+        if (len > 1) {
+            dx /= len;
+            dz /= len;
+        }
+        playerGroup.position.x += dx * moveSpeed * dt;
+        playerGroup.position.z += dz * moveSpeed * dt;
+        playerGroup.position.x = Math.max(-22, Math.min(22, playerGroup.position.x));
+
+        const targetYaw = Math.atan2(-dx, -dz);
+        playerGroup.rotation.y = targetYaw;
+
+        gallopPhase += dt * 13;
+        animateHorseAndRider(playerGroup, gallopPhase);
+
+        stepSoundTimer -= dt;
+        if (stepSoundTimer <= 0) {
+            playHoofStep();
+            stepSoundTimer = 0.28;
+        }
+
+        if (conn && conn.open) {
+            conn.send({ type: 'move', x: playerGroup.position.x, y: playerGroup.position.y, z: playerGroup.position.z });
+        }
+
+        checkCollisions();
+    }
+
+    updateCameraFollow();
+}
+
+function updateCameraFollow() {
+    if (!playerGroup || !camera) return;
+    camera.position.set(playerGroup.position.x, playerGroup.position.y + 4.8, playerGroup.position.z + 9.2);
+    camera.lookAt(playerGroup.position.x, playerGroup.position.y + 1.7, playerGroup.position.z - 5);
+}
+
+function checkCollisions() {
+    obstacles.forEach(obs => {
+        const dist = playerGroup.position.distanceTo(obs.mesh.position);
+        if (dist < 3.4 && !obs.passed) {
+            obs.passed = true;
+            document.getElementById('status').innerText = obs.message;
+            playElementSound(obs.kind);
+
+            if (obs.stopsPlayer) {
+                isStopped = true;
+                setTimeout(() => {
+                    isStopped = false;
+                    document.getElementById('status').innerText = "যাত্রা আবার শুরু করুন।";
+                }, 2500);
+            }
+        }
+    });
+
+    if (playerGroup.position.z < -198) {
+        gameActive = false;
+        playElementSound('win');
+        const msg = isMultiplayer
+            ? "কনগ্রাচুলেশন! Sabit ও Riya গন্তব্যে পৌঁছেছেন! ডিনার ও ফুলের তোড়া প্রস্তুত!"
+            : `কনগ্রাচুলেশন ${selectedChar}! আপনি গন্তব্যে পৌঁছেছেন! ডিনার ও ফুলের তোড়া প্রস্তুত!`;
+        document.getElementById('status').innerText = msg;
+        if (conn && conn.open) conn.send({ type: 'win' });
+    }
+}
+
+function updateNameTag(group, elementId) {
+    const el = document.getElementById(elementId);
+    if (!group || !el || !camera) {
+        if (el) el.style.display = 'none';
+        return;
+    }
+
+    const worldPos = new THREE.Vector3(group.position.x, group.position.y + 3.45, group.position.z);
+    worldPos.project(camera);
+
+    if (worldPos.z > 1) {
+        el.style.display = 'none';
+        return;
+    }
+
+    el.style.display = 'block';
+    const x = (worldPos.x * 0.5 + 0.5) * window.innerWidth;
+    const y = (-worldPos.y * 0.5 + 0.5) * window.innerHeight;
+    el.style.left = `${x}px`;
+    el.style.top = `${y}px`;
+}
+
+function animate() {
+    requestAnimationFrame(animate);
+    const dt = Math.min(clock.getDelta(), 0.05);
+
+    if (gameActive) {
+        updatePlayerMovement(dt);
+
+        birdSoundTimer -= dt;
+        if (birdSoundTimer <= 0) {
+            playBirdChirp();
+            birdSoundTimer = 4.5 + Math.random() * 4;
+        }
+
+        neighSoundTimer -= dt;
+        if (neighSoundTimer <= 0) {
+            playHorseNeigh();
+            neighSoundTimer = 11 + Math.random() * 6;
+        }
+
+        gameTimer -= dt;
+        let mins = Math.max(0, Math.floor(gameTimer / 60));
+        let secs = Math.max(0, Math.floor(gameTimer % 60));
+        document.getElementById('timer').innerText = `টাইম: 0${mins}:${secs < 10 ? '0' : ''}${secs}`;
+
+        if (gameTimer <= 0) {
+            gameActive = false;
+            document.getElementById('status').innerText = "সময় শেষ! আপনারা গন্তব্যে পৌঁছাতে পারেননি।";
+        }
+    }
+
+    updateNameTag(sabitGroup, 'tag-sabit');
+    updateNameTag(riyaGroup, 'tag-riya');
+
+    if (renderer && scene && camera) {
+        renderer.render(scene, camera);
+    }
+}
+
+window.addEventListener('resize', () => {
+    if (!camera || !renderer) return;
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+});
+</script>
+</body>
+</html>
