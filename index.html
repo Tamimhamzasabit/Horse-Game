@@ -1,1100 +1,823 @@
 <!DOCTYPE html>
-<html lang="bn">
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Sabit &amp; Riya - Adventure Ride</title>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
-    <style>
-        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; user-select: none; }
-        body {
-            margin: 0; overflow: hidden; font-family: sans-serif;
-            background: #000; touch-action: none;
-        }
-        #lobby {
-            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
-            color: #fff; background: rgba(12, 16, 24, 0.94); padding: 22px; border-radius: 16px;
-            text-align: center; z-index: 25; border: 1px solid rgba(255,255,255,0.16);
-            width: 340px; max-width: 92vw; max-height: 92vh; overflow-y: auto;
-            box-shadow: 0 20px 50px rgba(0,0,0,0.75);
-        }
-        input, button {
-            padding: 11px 14px; margin: 6px 0; border-radius: 10px;
-            border: none; font-size: 15px; width: 100%;
-        }
-        input { background: #1e2430; color: #fff; border: 1px solid #3a4458; user-select: text; }
-        button {
-            background: #ff4757; color: white; cursor: pointer;
-            font-weight: bold; transition: 0.2s;
-        }
-        button:active { transform: scale(0.97); }
-        button:hover { background: #ff6b81; }
-        .char-row { display: flex; gap: 10px; margin: 8px 0 12px; }
-        .char-btn {
-            flex: 1; background: #232a38; border: 2px solid #3c465c;
-            color: #cfd8ea; padding: 10px 8px; border-radius: 10px; cursor: pointer;
-        }
-        .char-btn.active {
-            background: rgba(255, 71, 87, 0.24); border-color: #ff4757; color: #fff;
-        }
-        .mode-btn { background: #1e90ff; }
-        .mode-btn:hover { background: #3aa0ff; }
-        .solo-btn { background: #2ed573; color: #09130d; }
-        .solo-btn:hover { background: #48e589; }
-
-        #canvas-container { width: 100vw; height: 100vh; display: none; }
-
-        #ui {
-            position: absolute; top: 10px; left: 10px; color: white; pointer-events: none;
-            font-family: monospace; font-size: 15px; text-shadow: 2px 2px 6px rgba(0,0,0,0.9); z-index: 12;
-        }
-        #status {
-            font-size: 12px; color: #ffdd59; margin-top: 4px; max-width: 52vw;
-            background: rgba(0,0,0,0.5); padding: 5px 8px; border-radius: 8px;
-        }
-
-        /* ওপরে ছোট টাইপিং বক্স + সাউন্ড বাটন */
-        #top-chat-bar {
-            position: fixed; top: 10px; right: 10px;
-            display: none; align-items: center; gap: 5px;
-            z-index: 16; background: rgba(12, 16, 24, 0.78);
-            padding: 4px 6px; border-radius: 10px;
-            border: 1px solid rgba(255,255,255,0.22); backdrop-filter: blur(6px);
-        }
-        #chat-input {
-            width: 125px; padding: 5px 8px; margin: 0; font-size: 12px;
-            border-radius: 7px; background: #1a2130; color: #fff; border: 1px solid #3b465c;
-        }
-        .mini-btn {
-            width: auto; padding: 5px 8px; margin: 0; font-size: 11px;
-            border-radius: 7px; background: #1e90ff; color: #fff;
-        }
-        .mini-btn.muted { background: #57606f; }
-
-        /* ডান পাশে অন-স্ক্রিন কন্ট্রোল কার্সার (D-Pad) */
-        #mobile-controls {
-            position: fixed; right: 18px; bottom: 22px;
-            display: none; flex-direction: column; align-items: center; gap: 8px;
-            z-index: 15; touch-action: none;
-        }
-        .dpad-middle { display: flex; align-items: center; gap: 8px; }
-        .ctrl-btn {
-            width: 58px; height: 58px; border-radius: 16px;
-            background: rgba(18, 24, 38, 0.72);
-            border: 1.5px solid rgba(255, 255, 255, 0.32);
-            color: #fff; font-size: 22px; font-weight: bold;
-            display: flex; align-items: center; justify-content: center;
-            backdrop-filter: blur(6px); box-shadow: 0 8px 20px rgba(0,0,0,0.45);
-            margin: 0; padding: 0;
-        }
-        .ctrl-btn.pressed, .ctrl-btn:active {
-            background: rgba(255, 71, 87, 0.85);
-            border-color: #fff;
-            transform: scale(0.93);
-        }
-
-        /* বাম নিচে ছোট টিল্ট (Gyro) টগল বাটন */
-        #gyro-toggle {
-            position: fixed; left: 14px; bottom: 22px;
-            display: none; z-index: 15; width: auto; padding: 9px 12px;
-            font-size: 12px; border-radius: 10px;
-            background: rgba(18, 24, 38, 0.72);
-            border: 1px solid rgba(255, 255, 255, 0.25);
-        }
-
-        .name-tag {
-            position: absolute; transform: translate(-50%, -100%);
-            padding: 3px 9px; border-radius: 7px; font-size: 12px; font-weight: bold;
-            color: #fff; background: rgba(10, 14, 22, 0.78);
-            border: 1px solid rgba(255, 255, 255, 0.28);
-            pointer-events: none; white-space: nowrap; display: none; z-index: 8;
-        }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Sabit &amp; Riya - Adventure Ride</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+body{margin:0;overflow:hidden;font-family:system-ui,Segoe UI,sans-serif;background:#000;touch-action:none}
+#lobby,#modal{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#fff;background:rgba(12,16,24,.94);padding:22px;border-radius:16px;text-align:center;z-index:25;border:1px solid rgba(255,255,255,.16);width:350px;max-width:92vw;max-height:92vh;overflow-y:auto;box-shadow:0 20px 50px rgba(0,0,0,.75)}
+#modal{display:none;z-index:30;width:420px;line-height:1.5}
+#modal h2{color:#ffb347;margin:0 0 10px}#modal p{font-size:14px;color:#dfe6f0;margin:8px 0}
+input,button{padding:11px 14px;margin:6px 0;border-radius:10px;border:none;font-size:15px;width:100%}
+input{background:#1e2430;color:#fff;border:1px solid #3a4458;user-select:text}
+button{background:#ff4757;color:#fff;cursor:pointer;font-weight:bold;transition:.2s}
+button:active{transform:scale(.97)}button:hover{background:#ff6b81}
+.char-row{display:flex;gap:10px;margin:8px 0 12px}
+.char-btn{flex:1;background:#232a38;border:2px solid #3c465c;color:#cfd8ea;padding:10px 8px;border-radius:10px}
+.char-btn.active{background:rgba(255,71,87,.24);border-color:#ff4757;color:#fff}
+.mode-btn{background:#1e90ff}.mode-btn:hover{background:#3aa0ff}
+.solo-btn{background:#2ed573;color:#09130d}.solo-btn:hover{background:#48e589}
+.copy-btn{background:#ffa502;color:#1b1200}.copy-btn:hover{background:#ffb83a}
+#canvas-container{width:100vw;height:100vh;display:none}
+#ui{position:absolute;top:10px;left:10px;color:#fff;pointer-events:none;font-family:monospace;font-size:15px;text-shadow:2px 2px 6px rgba(0,0,0,.9);z-index:12}
+#status{font-size:12px;color:#ffdd59;margin-top:4px;max-width:52vw;background:rgba(0,0,0,.5);padding:5px 8px;border-radius:8px}
+#story{position:fixed;top:14%;left:50%;transform:translateX(-50%);z-index:14;width:520px;max-width:88vw;text-align:center;color:#fff;background:linear-gradient(180deg,rgba(20,14,30,.82),rgba(20,14,30,.6));padding:12px 18px;border-radius:14px;border:1px solid rgba(255,200,120,.45);opacity:0;transition:opacity .8s;pointer-events:none}
+#story b{display:block;color:#ffb347;letter-spacing:1px;font-size:13px;margin-bottom:4px;text-transform:uppercase}
+#story span{font-size:14px;line-height:1.45}
+#top-chat-bar{position:fixed;top:10px;right:10px;display:none;align-items:center;gap:5px;z-index:16;background:rgba(12,16,24,.78);padding:4px 6px;border-radius:10px;border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(6px)}
+#chat-input{width:125px;padding:5px 8px;margin:0;font-size:12px;border-radius:7px;background:#1a2130;color:#fff;border:1px solid #3b465c}
+.mini-btn{width:auto;padding:5px 8px;margin:0;font-size:11px;border-radius:7px;background:#1e90ff;color:#fff}
+.mini-btn.muted{background:#57606f}
+#mobile-controls{position:fixed;right:18px;bottom:22px;display:none;flex-direction:column;align-items:center;gap:8px;z-index:15;touch-action:none}
+.dpad-middle{display:flex;align-items:center;gap:8px}
+.ctrl-btn{width:58px;height:58px;border-radius:16px;background:rgba(18,24,38,.72);border:1.5px solid rgba(255,255,255,.32);color:#fff;font-size:22px;font-weight:bold;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);box-shadow:0 8px 20px rgba(0,0,0,.45);margin:0;padding:0}
+.ctrl-btn.pressed,.ctrl-btn:active{background:rgba(255,71,87,.85);border-color:#fff;transform:scale(.93)}
+#gyro-toggle{position:fixed;left:14px;bottom:22px;display:none;z-index:15;width:auto;padding:9px 12px;font-size:12px;border-radius:10px;background:rgba(18,24,38,.72);border:1px solid rgba(255,255,255,.25)}
+.name-tag{position:absolute;transform:translate(-50%,-100%);padding:3px 9px;border-radius:7px;font-size:12px;font-weight:bold;color:#fff;background:rgba(10,14,22,.78);border:1px solid rgba(255,255,255,.28);pointer-events:none;white-space:nowrap;display:none;z-index:8}
+</style>
 </head>
 <body>
 
 <div id="lobby">
-    <h2 style="color: #ff4757; margin: 0 0 4px;">Sabit &amp; Riya Ride</h2>
-    <div style="font-size: 12px; color: #a4b0be; margin-bottom: 10px;">মোবাইল-ফ্রেন্ডলি হর্স রাইডিং</div>
-
-    <div class="char-row">
-        <button type="button" id="btn-sabit" class="char-btn active" onclick="selectCharacter('Sabit')">
-            ছেলে: Sabit<br><span style="font-size:11px; opacity:0.8;">কালো ঘোড়া</span>
-        </button>
-        <button type="button" id="btn-riya" class="char-btn" onclick="selectCharacter('Riya')">
-            মেয়ে: Riya<br><span style="font-size:11px; opacity:0.8;">সাদা ঘোড়া</span>
-        </button>
-    </div>
-
-    <button type="button" class="solo-btn" onclick="startSinglePlayer()">একা খেলুন (Single Ride)</button>
-    <hr style="border: 0; border-top: 1px solid rgba(255,255,255,0.12); margin: 12px 0;">
-
-    <button type="button" class="mode-btn" onclick="startHost()">হোস্ট গেম (রুম কোড তৈরি)</button>
-    <input type="text" id="roomInput" placeholder="বন্ধুর রুম কোড দিন">
-    <button type="button" onclick="startJoin()">জয়েন গেম</button>
-    <p id="roomCodeDisplay" style="color: #00d2d3; font-weight: bold; font-size: 13px; word-break: break-all; margin: 6px 0 0;"></p>
+  <h2 style="color:#ff4757;margin:0 0 2px">Sabit &amp; Riya</h2>
+  <div style="font-size:12px;color:#a4b0be;margin-bottom:10px">Adventure Ride · Story Edition</div>
+  <div class="char-row">
+    <button type="button" id="btn-sabit" class="char-btn active" onclick="selectCharacter('Sabit')">Boy: Sabit<br><span style="font-size:11px;opacity:.8">Black horse</span></button>
+    <button type="button" id="btn-riya" class="char-btn" onclick="selectCharacter('Riya')">Girl: Riya<br><span style="font-size:11px;opacity:.8">White horse</span></button>
+  </div>
+  <button type="button" class="solo-btn" onclick="startSinglePlayer()">Solo Ride</button>
+  <hr style="border:0;border-top:1px solid rgba(255,255,255,.12);margin:12px 0">
+  <button type="button" class="mode-btn" onclick="startHost()">Host Game (create room code)</button>
+  <div id="codeRow" style="display:none">
+    <div id="roomCodeDisplay" style="color:#00d2d3;font-weight:bold;font-size:13px;word-break:break-all;margin:6px 0"></div>
+    <button type="button" id="copyBtn" class="copy-btn" onclick="copyRoomCode()">Copy Room Code</button>
+  </div>
+  <input type="text" id="roomInput" placeholder="Paste your partner's room code">
+  <button type="button" onclick="startJoin()">Join Game</button>
+  <p id="lobbyMsg" style="font-size:12px;color:#ffdd59;margin:6px 0 0"></p>
 </div>
 
+<div id="modal"><h2 id="modal-title"></h2><div id="modal-text"></div><button type="button" id="modal-btn"></button></div>
+<div id="story"><b id="story-title"></b><span id="story-text"></span></div>
+
 <div id="ui">
-    <div id="timer">টাইম: ০৫:০০</div>
-    <div id="status">ডান পাশের বাটন দিয়ে ঘোড়া চালান!</div>
+  <div id="timer">Time: 10:00</div>
+  <div id="dist">Distance: 0 / 2300 m</div>
+  <div id="status">Use the buttons on the right to ride!</div>
 </div>
 
 <div id="top-chat-bar">
-    <input type="text" id="chat-input" placeholder="কিছু লিখুন..." maxlength="120">
-    <button type="button" class="mini-btn" onclick="sendChatMessage()">বলুন</button>
-    <button type="button" id="sound-btn" class="mini-btn" onclick="toggleSound()">🔊</button>
+  <input type="text" id="chat-input" placeholder="Say something..." maxlength="120">
+  <button type="button" class="mini-btn" onclick="sendChatMessage()">Say</button>
+  <button type="button" id="sound-btn" class="mini-btn" onclick="toggleSound()">🔊</button>
 </div>
-
-<button type="button" id="gyro-toggle" onclick="toggleGyro()">টিল্ট (Gyro): অফ</button>
-
+<button type="button" id="gyro-toggle" onclick="toggleGyro()">Tilt (Gyro): Off</button>
 <div id="mobile-controls">
-    <button type="button" id="btn-up" class="ctrl-btn" aria-label="Forward">▲</button>
-    <div class="dpad-middle">
-        <button type="button" id="btn-left" class="ctrl-btn" aria-label="Left">◀</button>
-        <button type="button" id="btn-down" class="ctrl-btn" aria-label="Backward">▼</button>
-        <button type="button" id="btn-right" class="ctrl-btn" aria-label="Right">▶</button>
-    </div>
+  <button type="button" id="btn-up" class="ctrl-btn" aria-label="Forward">▲</button>
+  <div class="dpad-middle">
+    <button type="button" id="btn-left" class="ctrl-btn" aria-label="Left">◀</button>
+    <button type="button" id="btn-down" class="ctrl-btn" aria-label="Backward">▼</button>
+    <button type="button" id="btn-right" class="ctrl-btn" aria-label="Right">▶</button>
+  </div>
 </div>
-
 <div id="tag-sabit" class="name-tag">Sabit</div>
 <div id="tag-riya" class="name-tag">Riya</div>
-
 <div id="canvas-container"></div>
 
 <script>
-let selectedChar = 'Sabit';
-let peer, conn;
-let isMultiplayer = false;
-let sabitGroup, riyaGroup;
-let playerGroup, remoteGroup;
-let scene, camera, renderer;
-let clock = new THREE.Clock();
-let gameTimer = 300;
-let gameActive = false;
-let obstacles = [];
-let moveSpeed = 14;
-let isStopped = false;
-let gallopPhase = 0;
+/* ===================== GLOBALS ===================== */
+const LEN = 2300;
+const WORLD = { tiger:-260, elephant:-620, snake:-980, river:-1350, fall:-1750, finish:-LEN };
+let selectedChar = 'Sabit', peer, conn, isMultiplayer = false, isHost = false, started = false;
+let sabitGroup, riyaGroup, playerGroup, remoteGroup, scene, camera, renderer;
+let clock = new THREE.Clock(), gameTimer = 600, gameActive = false, isStopped = false;
+let gallopPhase = 0, speedMul = 1, onBridge = false, inWater = false, camSnap = true;
+let roomCode = '';
+const BASE_SPEED = 18;
+const controls = { up:false, down:false, left:false, right:false, sprint:false };
+let gyroEnabled = false, tiltX = 0, tiltY = 0;
+const remoteTarget = { x:0, y:0, z:0, ry:0 };
+let remotePrev = new THREE.Vector3();
+let obstacles = [], updaters = [], chaptersShown = {};
+let sky, sunMesh, sunGlow, dirLight, hemiLight, cloudMat, clouds = [], fallTex, riverTex, mist, lanterns = [];
+const sunDir = new THREE.Vector3();
+const $ = id => document.getElementById(id);
 
-// কন্ট্রোল ও অডিও স্টেট
-const controls = { up: false, down: false, left: false, right: false };
-let gyroEnabled = false;
-let tiltX = 0;
-let tiltY = 0;
+/* ===================== AUDIO ===================== */
+let AC = null, master, noiseBuf, amb = {}, soundEnabled = true;
+let stepTimer = 0, birdTimer = 3, neighTimer = 10, stepFlip = 0;
 
-let audioCtx = null;
-let soundEnabled = true;
-let ambientGain = null;
-let stepSoundTimer = 0;
-let birdSoundTimer = 3;
-let neighSoundTimer = 9;
+function ensureAudio(){
+  if (!AC){
+    const C = window.AudioContext || window.webkitAudioContext;
+    if (!C) return null;
+    AC = new C();
+    master = AC.createGain(); master.gain.value = soundEnabled ? 0.9 : 0; master.connect(AC.destination);
+    noiseBuf = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    amb.wind  = loopNoise('lowpass', 380, 0.7, 0.05);
+    amb.river = loopNoise('bandpass', 700, 0.5, 0);
+    amb.fall  = loopNoise('bandpass', 1000, 0.35, 0);
+    amb.rumble= loopNoise('lowpass', 160, 0.7, 0);
+  }
+  if (AC.state === 'suspended') AC.resume().catch(()=>{});
+  return AC;
+}
+function loopNoise(type, f, q, g){
+  const s = AC.createBufferSource(); s.buffer = noiseBuf; s.loop = true;
+  const fl = AC.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q;
+  const gn = AC.createGain(); gn.gain.value = g;
+  s.connect(fl); fl.connect(gn); gn.connect(master); s.start(); return gn;
+}
+function ready(){ return soundEnabled && ensureAudio(); }
+function env(g, t, a, d, v){
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(v, t + a);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+}
+function tone(type, f0, f1, dur, vol, delay = 0, attack = 0.01, filt){
+  const t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  env(g, t, attack, dur, vol);
+  let n = o;
+  if (filt){ const f = AC.createBiquadFilter(); f.type = filt[0]; f.frequency.value = filt[1]; f.Q.value = filt[2] || 1; o.connect(f); n = f; }
+  n.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05);
+}
+function burst(type, f, q, dur, vol, delay = 0, attack = 0.01){
+  const t = AC.currentTime + delay, s = AC.createBufferSource(); s.buffer = noiseBuf;
+  const fl = AC.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q;
+  const g = AC.createGain(); env(g, t, attack, dur, vol);
+  s.connect(fl); fl.connect(g); g.connect(master); s.start(t, Math.random()); s.stop(t + dur + 0.05);
+}
+function sfxHoof(){ if(!ready())return; const v = stepFlip++ % 2 ? 0.55 : 0.8; burst('lowpass', 520, 1, 0.09, 0.9*v); tone('sine', 120, 42, 0.1, 0.7*v); burst('highpass', 2500, 0.8, 0.03, 0.12*v); }
+function sfxNeigh(vol = 1){
+  if(!ready())return;
+  const t = AC.currentTime, o = AC.createOscillator(), lfo = AC.createOscillator(), lg = AC.createGain(), g = AC.createGain();
+  o.type = 'sawtooth';
+  o.frequency.setValueAtTime(480, t); o.frequency.linearRampToValueAtTime(900, t + 0.2);
+  o.frequency.linearRampToValueAtTime(700, t + 0.45); o.frequency.exponentialRampToValueAtTime(300, t + 0.95);
+  lfo.frequency.value = 22; lg.gain.value = 40; lfo.connect(lg); lg.connect(o.frequency);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.9*vol, t + 0.08);
+  g.gain.setValueAtTime(0.8*vol, t + 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t + 1);
+  [[800,4],[1800,5]].forEach(([f,q]) => { const b = AC.createBiquadFilter(); b.type='bandpass'; b.frequency.value=f; b.Q.value=q; o.connect(b); b.connect(g); });
+  g.connect(master); o.start(t); lfo.start(t); o.stop(t + 1.05); lfo.stop(t + 1.05);
+  burst('highpass', 3000, 0.7, 0.5, 0.05*vol, 0.05);
+}
+function sfxRoar(){ if(!ready())return; tone('sawtooth',130,55,1.4,0.55,0,0.05,['lowpass',700,2]); tone('square',65,40,1.4,0.35,0,0.05,['lowpass',300]); burst('lowpass',900,1,1.3,0.6,0,0.05); }
+function sfxTrumpet(){ if(!ready())return; tone('sawtooth',300,850,0.35,0.5,0,0.04,['bandpass',1100,2]); tone('sawtooth',850,520,0.7,0.45,0.33,0.02,['bandpass',1100,2]); burst('bandpass',1500,1,0.9,0.12); }
+function sfxHiss(){ if(!ready())return; burst('highpass',4500,0.8,1.0,0.5,0,0.15); burst('bandpass',7000,2,0.8,0.15,0.1,0.1); }
+function sfxCreak(){ if(!ready())return; for(let i=0;i<4;i++){ tone('sawtooth',90+Math.random()*50,55,0.25,0.35,i*0.22,0.02,['bandpass',400,5]); burst('lowpass',300,1,0.18,0.3,i*0.22); } }
+function sfxSplash(){ if(!ready())return; burst('bandpass',1800,0.6,0.5,0.35,0,0.03); burst('lowpass',500,1,0.4,0.3); }
+function sfxBird(){ if(!ready())return; for(let i=0;i<3;i++) tone('sine',1900+Math.random()*500,2900+Math.random()*600,0.1,0.12,i*0.14,0.02); }
+function sfxWin(){ if(!ready())return; [523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>{ tone('triangle',f,f*1.002,0.6,0.3,i*0.16,0.02); tone('sine',f*2,f*2.002,0.5,0.1,i*0.16,0.02); }); }
+function setAmbient(dt){
+  if (!AC || !playerGroup) return;
+  const p = playerGroup.position, tc = AC.currentTime;
+  const dFall = Math.hypot(p.x - 52, p.z - WORLD.fall), dRiver = Math.abs(p.z - WORLD.river);
+  const fall = soundEnabled ? Math.pow(Math.max(0, 1 - dFall / 220), 2) * 0.55 : 0;
+  const river = soundEnabled ? Math.pow(Math.max(0, 1 - dRiver / 120), 2) * 0.22 : 0;
+  amb.fall.gain.setTargetAtTime(fall + 0.0001, tc, 0.2);
+  amb.rumble.gain.setTargetAtTime(fall * 0.9 + 0.0001, tc, 0.2);
+  amb.river.gain.setTargetAtTime(river + 0.0001, tc, 0.2);
+  amb.wind.gain.setTargetAtTime(soundEnabled ? 0.05 + 0.03 * Math.sin(clock.elapsedTime * 0.3) : 0.0001, tc, 0.5);
+}
+function toggleSound(){
+  soundEnabled = !soundEnabled;
+  const b = $('sound-btn'); b.innerText = soundEnabled ? '🔊' : '🔇'; b.classList.toggle('muted', !soundEnabled);
+  ensureAudio();
+  if (AC) master.gain.setTargetAtTime(soundEnabled ? 0.9 : 0, AC.currentTime, 0.05);
+  if (!soundEnabled && 'speechSynthesis' in window) speechSynthesis.cancel();
+}
+function vibrate(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
 
-function ensureAudio() {
-    if (!audioCtx) {
-        const Ctx = window.AudioContext || window.webkitAudioContext;
-        if (!Ctx) return null;
-        audioCtx = new Ctx();
+/* ===================== VOICE CHAT ===================== */
+function speakAsOppositeCharacter(text, sender){
+  if (!soundEnabled || !text || !('speechSynthesis' in window)) return;
+  const oppMale = sender === 'Riya', u = new SpeechSynthesisUtterance(text), voices = speechSynthesis.getVoices();
+  if (voices.length){
+    const hints = oppMale ? ['male','man','david','daniel','mark','google uk english male'] : ['female','woman','zira','samantha','victoria','google uk english female','siri'];
+    u.voice = voices.find(v => hints.some(h => v.name.toLowerCase().includes(h))) || voices[0];
+  }
+  u.pitch = oppMale ? 0.78 : 1.32; u.rate = 0.98;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+function sendChatMessage(){
+  const input = $('chat-input'), msg = input.value.trim();
+  if (!msg) return;
+  ensureAudio();
+  setStatus(`${selectedChar === 'Sabit' ? 'Riya' : 'Sabit'} (voice): "${msg}"`);
+  speakAsOppositeCharacter(msg, selectedChar);
+  if (conn && conn.open) conn.send({ type:'chat', text:msg, sender:selectedChar });
+  input.value = '';
+}
+function setStatus(t){ $('status').innerText = t; }
+
+/* ===================== STORY ===================== */
+const CHAPTERS = [
+  { z: -8,    t: 'Chapter 1 · The Promise',        s: 'Sabit: "Trust me, Riya. I have a surprise waiting at the end of this valley."  Riya: "Then lead on, Sabit. I\'ll race you there!"' },
+  { z: -140,  t: 'Chapter 2 · The Golden Meadow',  s: 'Riya laughs as her white mare dances through the wildflowers. Sabit smiles — this is exactly the day he imagined.' },
+  { z: -215,  t: 'Chapter 3 · Eyes in the Grass',  s: 'Sabit: "Riya, stay close. Something is watching us from the tall grass..."' },
+  { z: -580,  t: 'Chapter 4 · The Gentle Giant',   s: 'A massive shadow blocks the trail. Riya: "An elephant! Sabit, go around — slowly, and don\'t scare her."' },
+  { z: -940,  t: 'Chapter 5 · The Cobra',          s: 'Sabit: "Easy, boy... easy." The horses tremble. Riya: "I\'m right behind you, Sabit."' },
+  { z: -1300, t: 'Chapter 6 · The Broken Bridge',  s: 'Only an old rope bridge crosses the river. Riya: "Do you trust it?"  Sabit: "I trust us."' },
+  { z: -1700, t: 'Chapter 7 · The Thundering Falls', s: 'The waterfall roars like thunder. Riya gasps: "Sabit... it\'s the most beautiful thing I\'ve ever seen."' },
+  { z: -2080, t: 'Chapter 8 · Sunset Ridge',       s: 'The sky turns gold and rose. Far ahead, tiny lanterns glow. Sabit: "There it is, Riya. Our dinner."' }
+];
+let storyTimer;
+function showStory(title, text, ms = 7000){
+  $('story-title').innerText = title; $('story-text').innerText = text;
+  $('story').style.opacity = 1; clearTimeout(storyTimer);
+  storyTimer = setTimeout(() => $('story').style.opacity = 0, ms);
+}
+function checkChapters(){
+  const z = playerGroup.position.z;
+  CHAPTERS.forEach((c, i) => { if (z < c.z && !chaptersShown[i]){ chaptersShown[i] = true; showStory(c.t, c.s); } });
+}
+function showModal(title, html, btnText, cb){
+  $('modal-title').innerText = title; $('modal-text').innerHTML = html;
+  const b = $('modal-btn'); b.innerText = btnText; b.onclick = () => { $('modal').style.display = 'none'; cb(); };
+  $('modal').style.display = 'block';
+}
+
+/* ===================== LOBBY / NETWORK ===================== */
+function selectCharacter(c){
+  selectedChar = c;
+  $('btn-sabit').classList.toggle('active', c === 'Sabit');
+  $('btn-riya').classList.toggle('active', c === 'Riya');
+}
+function startSinglePlayer(){ ensureAudio(); isMultiplayer = false; beginWorld(); }
+function startHost(){
+  ensureAudio(); isMultiplayer = true; isHost = true;
+  $('lobbyMsg').innerText = 'Creating room...';
+  peer = new Peer();
+  peer.on('open', id => {
+    roomCode = id; $('roomCodeDisplay').innerText = 'Your room code: ' + id;
+    $('codeRow').style.display = 'block'; $('lobbyMsg').innerText = 'Share the code and wait for your partner to join...';
+  });
+  peer.on('connection', c => { conn = c; setupConnection(); });
+  peer.on('error', e => $('lobbyMsg').innerText = 'Connection error: ' + e.type);
+}
+function startJoin(){
+  ensureAudio();
+  const id = $('roomInput').value.trim(); if (!id) return;
+  isMultiplayer = true; isHost = false; $('lobbyMsg').innerText = 'Joining...';
+  peer = new Peer();
+  peer.on('open', () => { conn = peer.connect(id); setupConnection(); });
+  peer.on('error', e => $('lobbyMsg').innerText = 'Connection error: ' + e.type);
+}
+function copyRoomCode(){
+  if (!roomCode) return;
+  const done = () => { const b = $('copyBtn'); b.innerText = 'Copied!'; setTimeout(() => b.innerText = 'Copy Room Code', 1800); };
+  const fallback = () => {
+    const ta = document.createElement('textarea'); ta.value = roomCode; ta.style.position = 'fixed'; ta.style.opacity = 0;
+    document.body.appendChild(ta); ta.select(); try{ document.execCommand('copy'); done(); }catch(e){ prompt('Copy this code:', roomCode); }
+    document.body.removeChild(ta);
+  };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(roomCode).then(done).catch(fallback); else fallback();
+}
+function setupConnection(){
+  conn.on('open', () => { if (isHost) conn.send({ type:'hello', char:selectedChar }); });
+  conn.on('data', data => {
+    if (data.type === 'hello' && !started){
+      selectedChar = data.char === 'Sabit' ? 'Riya' : 'Sabit';
+      conn.send({ type:'ready' }); beginWorld();
     }
-    if (audioCtx.state === 'suspended') {
-        audioCtx.resume().catch(() => {});
+    if (data.type === 'ready' && !started) beginWorld();
+    if (data.type === 'move' && remoteGroup){ remoteTarget.x = data.x; remoteTarget.y = data.y; remoteTarget.z = data.z; remoteTarget.ry = data.ry || 0; }
+    if (data.type === 'chat' && data.text){
+      setStatus(`${data.sender === 'Sabit' ? 'Riya' : 'Sabit'} (voice): "${data.text}"`);
+      speakAsOppositeCharacter(data.text, data.sender);
     }
-    if (soundEnabled && !ambientGain) {
-        startWaterfallAmbient();
+    if (data.type === 'win' && gameActive) finishGame(true);
+  });
+  conn.on('close', () => setStatus('Your partner disconnected.'));
+}
+function beginWorld(){
+  started = true;
+  $('lobby').style.display = 'none'; $('canvas-container').style.display = 'block';
+  ['top-chat-bar'].forEach(i => $(i).style.display = 'flex');
+  $('mobile-controls').style.display = 'flex'; $('gyro-toggle').style.display = 'block';
+  $('tag-sabit').style.display = 'block'; $('tag-riya').style.display = 'block';
+  bindControls(); init3D(); animate();
+  showModal('Prologue · Moonlight Valley',
+    `<p>It is golden hour in Moonlight Valley. <b>Sabit</b> has planned the most special evening of <b>Riya's</b> life — a candlelit dinner at the Lakeview Pavilion, far across the wild valley.</p>
+     <p>There are no roads, only a long trail, two loyal horses, and each other. Tigers, elephants, snakes, a broken bridge and a thundering waterfall stand between them and the lanterns.</p>
+     <p style="color:#ffdd59">Reach the pavilion together before the timer ends. <br>Arrows / WASD to ride · Shift to gallop</p>`,
+    'Begin the Ride', () => { gameActive = true; ensureAudio(); });
+}
+
+/* ===================== CONTROLS ===================== */
+function bindControls(){
+  [['btn-up','up'],['btn-down','down'],['btn-left','left'],['btn-right','right']].forEach(([id, key]) => {
+    const b = $(id);
+    const press = e => { e.preventDefault(); ensureAudio(); controls[key] = true; b.classList.add('pressed'); };
+    const rel = e => { e.preventDefault(); controls[key] = false; b.classList.remove('pressed'); };
+    b.addEventListener('pointerdown', press); b.addEventListener('pointerup', rel);
+    b.addEventListener('pointerleave', rel); b.addEventListener('pointercancel', rel);
+  });
+  const ci = $('chat-input');
+  ci.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); sendChatMessage(); } });
+  const setKey = (e, v) => {
+    if (document.activeElement === ci) return;
+    const k = e.key.toLowerCase();
+    if (k === 'arrowup' || k === 'w') controls.up = v;
+    if (k === 'arrowdown' || k === 's') controls.down = v;
+    if (k === 'arrowleft' || k === 'a') controls.left = v;
+    if (k === 'arrowright' || k === 'd') controls.right = v;
+    if (k === 'shift') controls.sprint = v;
+  };
+  window.addEventListener('keydown', e => setKey(e, true));
+  window.addEventListener('keyup', e => setKey(e, false));
+}
+function toggleGyro(){
+  ensureAudio();
+  const b = $('gyro-toggle');
+  if (gyroEnabled){ gyroEnabled = false; tiltX = tiltY = 0; b.innerText = 'Tilt (Gyro): Off'; return; }
+  const on = () => { window.addEventListener('deviceorientation', onTilt, true); gyroEnabled = true; b.innerText = 'Tilt (Gyro): On'; };
+  if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function'){
+    DeviceOrientationEvent.requestPermission().then(r => r === 'granted' ? on() : b.innerText = 'Tilt: permission denied').catch(() => b.innerText = 'Tilt: not allowed');
+  } else if ('DeviceOrientationEvent' in window) on(); else b.innerText = 'Tilt: unsupported';
+}
+function onTilt(e){
+  if (!gyroEnabled) return;
+  tiltX = Math.max(-1, Math.min(1, (e.gamma || 0) / 25));
+  tiltY = Math.max(-1, Math.min(1, ((e.beta || 45) - 45) / 25));
+}
+
+/* ===================== MESH HELPERS ===================== */
+const M = (c, r = .7, m = .05, o) => new THREE.MeshStandardMaterial(Object.assign({ color:c, roughness:r, metalness:m }, o || {}));
+const BG = (w,h,d) => new THREE.BoxGeometry(w,h,d), SG = (r,s=16) => new THREE.SphereGeometry(r,s,s), CG = (a,b,h,s=10) => new THREE.CylinderGeometry(a,b,h,s);
+const rnd = (a,b) => a + Math.random() * (b - a);
+function mesh(geo, mat, x, y, z, parent, shadow = true){
+  const m = new THREE.Mesh(geo, mat); m.position.set(x,y,z); m.castShadow = shadow; m.receiveShadow = true;
+  if (parent) parent.add(m); return m;
+}
+function canvasTex(w, h, draw){ const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; }
+
+/* ===================== CHARACTERS (unchanged design) ===================== */
+function createRiderCharacter(isMale){
+  const rider = new THREE.Group();
+  const skinMat = new THREE.MeshStandardMaterial({ color:0xf0be8c, roughness:.55, metalness:.02 });
+  const shirtMat = new THREE.MeshStandardMaterial({ color:isMale?0x1b4f72:0xc0392b, roughness:.65, metalness:.05 });
+  const pantsMat = new THREE.MeshStandardMaterial({ color:isMale?0x2c3e50:0x34495e, roughness:.75, metalness:.05 });
+  const hairMat = new THREE.MeshStandardMaterial({ color:isMale?0x1c140d:0x2b1810, roughness:.6, metalness:.05 });
+  mesh(BG(.56,.82,.38), shirtMat, 0,2.12,.05, rider);
+  mesh(SG(.25,18), skinMat, 0,2.78,.05, rider);
+  const hair = mesh(SG(.265,18), hairMat, 0,2.83,.08, rider); hair.scale.set(1.02,.95,1.05);
+  if (!isMale) mesh(BG(.36,.55,.16), hairMat, 0,2.52,.25, rider);
+  const armGeo = BG(.14,.52,.14);
+  mesh(armGeo, shirtMat, -.35,2.02,-.12, rider).rotation.x = -.55;
+  mesh(armGeo, shirtMat,  .35,2.02,-.12, rider).rotation.x = -.55;
+  const legGeo = BG(.16,.55,.18);
+  mesh(legGeo, pantsMat, -.44,1.48,.06, rider); mesh(legGeo, pantsMat, .44,1.48,.06, rider);
+  return rider;
+}
+function createHorseAndRider(horseHex, isMale, name){
+  const group = new THREE.Group();
+  const horseMat = new THREE.MeshStandardMaterial({ color:horseHex, roughness:.42, metalness:.08 });
+  const maneMat = new THREE.MeshStandardMaterial({ color:isMale?0x090909:0xd8dce3, roughness:.75, metalness:.05 });
+  const saddleMat = new THREE.MeshStandardMaterial({ color:0x5c2c16, roughness:.6, metalness:.1 });
+  mesh(BG(.86,.92,2.05), horseMat, 0,1.28,0, group);
+  mesh(BG(.9,.18,.72), saddleMat, 0,1.76,.05, group);
+  mesh(BG(.46,.78,.58), horseMat, 0,1.78,-.92, group).rotation.x = .45;
+  mesh(BG(.42,.44,.82), horseMat, 0,2.12,-1.35, group).rotation.x = .25;
+  mesh(BG(.14,.65,.5), maneMat, 0,1.92,-.82, group, false).rotation.x = .45;
+  mesh(BG(.16,.85,.16), maneMat, 0,1.15,1.12, group).rotation.x = .25;
+  const legGeo = BG(.2,.92,.22), legs = {};
+  [['fl',-.3,-.75],['fr',.3,-.75],['bl',-.3,.75],['br',.3,.75]].forEach(([n,x,z]) => {
+    const p = new THREE.Group(); p.position.set(x,.88,z);
+    mesh(legGeo, horseMat, 0,-.44,0, p); group.add(p); legs[n] = p;
+  });
+  const rider = createRiderCharacter(isMale); group.add(rider);
+  group.userData = { name, legs, rider, animTime:0 };
+  return group;
+}
+function animateHorseAndRider(g, t){
+  if (!g || !g.userData.legs) return;
+  const { fl, fr, bl, br } = g.userData.legs, s = Math.sin(t) * .45;
+  fl.rotation.x = s; br.rotation.x = s; fr.rotation.x = -s; bl.rotation.x = -s;
+  if (g.userData.rider) g.userData.rider.position.y = Math.abs(Math.sin(t)) * .06;
+}
+
+/* ===================== WILD ANIMALS ===================== */
+function makeTiger(){
+  const g = new THREE.Group(), o = M(0xd9731a,.8), k = M(0x101010,.9), w = M(0xf3ede2,.8);
+  const eye = M(0xffe14a,.3,0,{ emissive:0xffc400, emissiveIntensity:.8 });
+  mesh(BG(1.1,1.0,2.4), o, 0,1.35,0, g);
+  for (let i = 0; i < 7; i++){
+    mesh(BG(1.14,.1,.16), k, 0,1.4+.07*(i%2),-1+i*.33, g);
+    mesh(BG(.1,.55,.16), k, -.55,1.25,-1+i*.33, g); mesh(BG(.1,.55,.16), k, .55,1.25,-1+i*.33, g);
+  }
+  const head = new THREE.Group(); head.position.set(0,1.75,-1.45); g.add(head);
+  mesh(BG(.85,.75,.8), o, 0,0,0, head); mesh(BG(.5,.32,.3), w, 0,-.18,-.5, head); mesh(BG(.14,.1,.1), k, 0,-.02,-.66, head);
+  mesh(BG(.4,.06,.05), k, 0,-.34,-.6, head);
+  [-.24,.24].forEach(x => { mesh(BG(.18,.12,.05), eye, x,.14,-.41, head); mesh(CG(.14,.2,.2,6), o, x*1.4,.45,.1, head); });
+  const legs = [[-.35,-.9],[.35,-.9],[-.35,.9],[.35,.9]].map(([x,z]) => { const p = new THREE.Group(); p.position.set(x,.95,z); g.add(p); mesh(BG(.26,.95,.28), o, 0,-.47,0, p); return p; });
+  const tail = new THREE.Group(); tail.position.set(0,1.6,1.2); g.add(tail); mesh(BG(.14,.14,1.3), o, 0,.2,.6, tail); mesh(BG(.16,.16,.2), k, 0,.2,1.25, tail);
+  g.scale.setScalar(1.3); g.rotation.y = Math.PI;
+  g.userData.update = (t, run) => {
+    tail.rotation.y = Math.sin(t*3)*.5; head.rotation.y = Math.sin(t*1.2)*.25; head.rotation.x = run ? 0 : Math.sin(t*2)*.05;
+    legs.forEach((l,i) => l.rotation.x = run ? Math.sin(t*14 + (i%2?Math.PI:0))*.7 : 0);
+  };
+  return g;
+}
+function makeElephant(){
+  const g = new THREE.Group(), s = M(0x7a808a,.95,0,{ flatShading:false }), d = M(0x676d77,.95), iv = M(0xf2ead2,.5), k = M(0x111111,.4);
+  const body = mesh(SG(1,24), s, 0,3,0, g); body.scale.set(1.7,1.55,2.4);
+  const head = new THREE.Group(); head.position.set(0,3.4,-2.5); g.add(head);
+  mesh(SG(1.05,20), s, 0,0,0, head);
+  [-1,1].forEach(x => {
+    const ear = mesh(SG(1,14), d, x*1.1,.1,.35, head); ear.scale.set(.12,1.15,.95); ear.rotation.y = x*.4;
+    mesh(SG(.09,8), k, x*.55,.35,-.8, head);
+    const tusk = mesh(new THREE.ConeGeometry(.14,1.7,8), iv, x*.55,-.75,-.95, head); tusk.rotation.x = -1.1;
+  });
+  const trunk = []; let parent = head, py = -.4, pz = -.9;
+  for (let i = 0; i < 5; i++){
+    const seg = new THREE.Group(); seg.position.set(0, py, pz); parent.add(seg);
+    mesh(CG(.38-i*.04,.44-i*.04,.75,10), s, 0,-.37,0, seg); trunk.push(seg); parent = seg; py = -.74; pz = 0;
+  }
+  const legs = [[-.9,-1.4],[.9,-1.4],[-.9,1.4],[.9,1.4]].map(([x,z]) => { const p = new THREE.Group(); p.position.set(x,2,z); g.add(p); mesh(CG(.5,.55,2,10), d, 0,-1,0, p); return p; });
+  const tail = new THREE.Group(); tail.position.set(0,3.4,2.3); g.add(tail); mesh(CG(.05,.08,1.3,6), d, 0,-.6,0, tail);
+  g.rotation.y = Math.PI; g.scale.setScalar(1.1);
+  g.userData.update = t => {
+    trunk.forEach((sg,i) => { sg.rotation.x = .25 + Math.sin(t*1.3 + i*.5)*.2; });
+    head.rotation.y = Math.sin(t*.7)*.15; tail.rotation.z = Math.sin(t*2)*.4;
+    legs.forEach((l,i) => l.rotation.x = Math.sin(t*.9 + i)*.04);
+    g.position.y = 0;
+  };
+  return g;
+}
+function makeSnake(){
+  const g = new THREE.Group(), N = 30, scale = M(0x2f9e44,.35,.15), belly = M(0xcfc27a,.5), dark = M(0x16491f,.4);
+  const segs = [];
+  for (let i = 0; i < N; i++){ const r = .26 - (i/N)*.1; segs.push(mesh(SG(r<.12?.12:r,10), i%3 ? scale : dark, 0,0,0, g)); }
+  const head = mesh(SG(.28,12), scale, 0,0,0, g); head.scale.set(1,.7,1.3);
+  const hood = mesh(SG(.5,12), scale, 0,0,0, g); hood.scale.set(1.1,1.0,.12);
+  const eyeM = M(0xff2a2a,.2,0,{ emissive:0xff0000, emissiveIntensity:.8 });
+  const e1 = mesh(SG(.05,6), eyeM, 0,0,0, g), e2 = mesh(SG(.05,6), eyeM, 0,0,0, g);
+  const tongue = mesh(BG(.03,.02,.3), M(0xdd2244), 0,0,0, g, false);
+  g.userData.update = t => {
+    for (let i = 0; i < N; i++){
+      const f = i/N, rise = Math.max(0, (i - (N-9))/9);
+      segs[i].position.set((i-N*.5)*.28, .18 + rise*rise*1.1, Math.sin(t*2.4 + i*.55)*.55*(1-rise*.8));
     }
-    return audioCtx;
+    const hp = segs[N-1].position;
+    head.position.set(hp.x+.05, hp.y+.1, hp.z - .15 + Math.sin(t*1.6)*.1); hood.position.set(hp.x, hp.y-.15, hp.z - .05);
+    e1.position.set(head.position.x-.12, head.position.y+.1, head.position.z-.25); e2.position.set(head.position.x+.12, head.position.y+.1, head.position.z-.25);
+    tongue.position.set(head.position.x, head.position.y-.05, head.position.z-.5 - Math.abs(Math.sin(t*9))*.12);
+    g.position.y = 0;
+  };
+  return g;
 }
 
-function toggleSound() {
-    soundEnabled = !soundEnabled;
-    const btn = document.getElementById('sound-btn');
-    if (soundEnabled) {
-        btn.innerText = '🔊';
-        btn.classList.remove('muted');
-        ensureAudio();
-        if (ambientGain && audioCtx) {
-            ambientGain.gain.setTargetAtTime(0.045, audioCtx.currentTime, 0.1);
-        }
-    } else {
-        btn.innerText = '🔇';
-        btn.classList.add('muted');
-        if (ambientGain && audioCtx) {
-            ambientGain.gain.setTargetAtTime(0.0001, audioCtx.currentTime, 0.1);
-        }
-        if ('speechSynthesis' in window) {
-            window.speechSynthesis.cancel();
-        }
+/* ===================== WORLD PIECES ===================== */
+function buildBridgeAndRiver(z){
+  riverTex = canvasTex(256,256,(c,w,h) => {
+    c.fillStyle = '#1f78c1'; c.fillRect(0,0,w,h);
+    for (let i = 0; i < 160; i++){ c.strokeStyle = `rgba(255,255,255,${rnd(.08,.3)})`; c.lineWidth = rnd(1,3); const x = rnd(0,w), y = rnd(0,h); c.beginPath(); c.moveTo(x,y); c.quadraticCurveTo(x+14,y+rnd(-5,5),x+30,y); c.stroke(); }
+  });
+  riverTex.repeat.set(60, 4);
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(500, 18), new THREE.MeshStandardMaterial({ map:riverTex, roughness:.15, metalness:.45, transparent:true, opacity:.93 }));
+  water.rotation.x = -Math.PI/2; water.position.set(0,.06,z); water.receiveShadow = true; scene.add(water);
+  const bankM = M(0x5b4630,1);
+  [-1,1].forEach(s => { const b = mesh(BG(500,.35,2.5), bankM, 0,.1,z + s*10, scene, false); });
+  const wood = M(0x7e4a27,.9), dark = M(0x4a2c15,.95);
+  const bridge = new THREE.Group(); bridge.position.set(0,0,z); scene.add(bridge);
+  for (let i = 0; i < 22; i++){
+    if (i === 7 || i === 15) continue;
+    const p = mesh(BG(6.4,.16,.72), i%3 ? wood : dark, 0,.62,-9.2+i*.84, bridge);
+    p.rotation.z = rnd(-.04,.04); p.rotation.x = rnd(-.03,.03); p.position.y += rnd(-.03,.03);
+  }
+  [-1,1].forEach(s => {
+    mesh(BG(.2,.2,19), dark, s*3.2,.6-.1,0, bridge); mesh(BG(.12,.12,19), wood, s*3.2,1.5,0, bridge);
+    for (let i = 0; i < 8; i++) mesh(BG(.18,1.0,.18), dark, s*3.2,1.0,-9+i*2.6, bridge);
+    for (let i = 0; i < 6; i++){ const rope = mesh(CG(.03,.03,2.8,5), M(0xc2a878,1), s*3.2,1.1+Math.sin(i)*.04,-8+i*3.2, bridge); rope.rotation.x = Math.PI/2; }
+  });
+  for (let i = 0; i < 4; i++) [-1,1].forEach(s => mesh(CG(.18,.22,1.2,6), dark, s*3,-.3,-7.5+i*5, bridge));
+  updaters.push((dt) => { riverTex.offset.x += dt*.05; bridge.rotation.z = Math.sin(clock.elapsedTime*1.1)*.004; });
+}
+function buildWaterfall(z){
+  const g = new THREE.Group(); g.position.set(0,0,z); scene.add(g);
+  const rock = M(0x6b6258,.95,0,{ flatShading:true });
+  for (let i = 0; i < 46; i++){
+    const s = rnd(6,14), m = mesh(new THREE.DodecahedronGeometry(s,0), rock, rnd(68,100), rnd(0,28), rnd(-30,30), g);
+    m.scale.y = rnd(1.2,2.4); m.rotation.set(rnd(0,3),rnd(0,3),rnd(0,3));
+  }
+  mesh(BG(30,40,70), rock, 88,20,0, g);
+  fallTex = canvasTex(128,512,(c,w,h) => {
+    c.fillStyle = 'rgba(190,225,255,.55)'; c.fillRect(0,0,w,h);
+    for (let i = 0; i < 90; i++){ c.fillStyle = `rgba(255,255,255,${rnd(.2,.8)})`; c.fillRect(rnd(0,w), rnd(0,h), rnd(1,4), rnd(30,140)); }
+  });
+  fallTex.repeat.set(1,2);
+  const sheet = new THREE.Mesh(new THREE.PlaneGeometry(14,36), new THREE.MeshBasicMaterial({ map:fallTex, transparent:true, opacity:.9, side:THREE.DoubleSide, depthWrite:false, fog:true }));
+  sheet.position.set(52,18,0); sheet.rotation.y = -Math.PI/2; g.add(sheet);
+  const pond = new THREE.Mesh(new THREE.CircleGeometry(17,40), new THREE.MeshStandardMaterial({ map:riverTex || null, color:0x2a86d0, roughness:.12, metalness:.5 }));
+  pond.rotation.x = -Math.PI/2; pond.position.set(40,.07,0); g.add(pond);
+  for (let i = 0; i < 24; i++){ const a = i/24*Math.PI*2; mesh(new THREE.DodecahedronGeometry(rnd(.8,1.8),0), rock, 40+Math.cos(a)*17, .5, Math.sin(a)*17, g); }
+  const pts = [], N = 90; const pos = new Float32Array(N*3);
+  for (let i = 0; i < N; i++){ pos[i*3] = 46+rnd(-6,6); pos[i*3+1] = rnd(0,10); pos[i*3+2] = rnd(-8,8); }
+  const mg = new THREE.BufferGeometry(); mg.setAttribute('position', new THREE.BufferAttribute(pos,3));
+  const mt = canvasTex(64,64,(c,w,h) => { const gr = c.createRadialGradient(32,32,2,32,32,30); gr.addColorStop(0,'rgba(255,255,255,.9)'); gr.addColorStop(1,'rgba(255,255,255,0)'); c.fillStyle = gr; c.fillRect(0,0,w,h); });
+  mist = new THREE.Points(mg, new THREE.PointsMaterial({ map:mt, size:11, transparent:true, opacity:.5, depthWrite:false }));
+  g.add(mist);
+  updaters.push(dt => {
+    fallTex.offset.y += dt*1.9;
+    const a = mist.geometry.attributes.position;
+    for (let i = 0; i < N; i++){ let y = a.getY(i) + dt*(2+(i%5)*.6); if (y > 14){ y = 0; a.setX(i, 46+rnd(-6,6)); a.setZ(i, rnd(-8,8)); } a.setY(i,y); }
+    a.needsUpdate = true;
+  });
+}
+function makeLabel(text){
+  const t = canvasTex(512,128,(c,w,h) => { c.fillStyle = '#b3122b'; c.fillRect(0,0,w,h); c.strokeStyle = '#ffd36b'; c.lineWidth = 8; c.strokeRect(6,6,w-12,h-12); c.fillStyle = '#fff'; c.font = 'bold 64px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, w/2, h/2+4); });
+  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t;
+}
+function buildPavilion(z){
+  const g = new THREE.Group(); g.position.set(0,0,z); scene.add(g);
+  const white = M(0xf4efe6,.6), roof = M(0x9b2335,.7), glow = M(0xffd27a,.3,0,{ emissive:0xffb347, emissiveIntensity:1.4 });
+  mesh(CG(10,10.6,.6,32), M(0xb9ab98,.8), 0,.3,0, g);
+  for (let i = 0; i < 8; i++){ const a = i/8*Math.PI*2; mesh(CG(.32,.38,6,12), white, Math.cos(a)*8, 3.6, Math.sin(a)*8, g); }
+  mesh(new THREE.ConeGeometry(11.5,4.5,32), roof, 0,8.9,0, g); mesh(CG(10.6,10.6,.4,32), white, 0,6.7,0, g);
+  mesh(CG(1.7,1.7,.12,24), M(0xffffff,.9), 0,1.45,0, g);
+  mesh(CG(.15,.15,1.1,8), white, 0,.95,0, g);
+  [[-2.4,0],[2.4,0]].forEach(([x,zz]) => { mesh(BG(.9,.12,.9), M(0x5c2c16), x,.9,zz, g); mesh(BG(.9,1,.12), M(0x5c2c16), x,1.4,zz+(x<0?-.45:.45), g); });
+  [-.7,.7].forEach(x => { mesh(CG(.09,.09,.55,8), M(0xfff5dc), x,1.75,0, g, false); mesh(SG(.07,8), glow, x,2.1,0, g, false); const l = new THREE.PointLight(0xffb347,0,16); l.position.set(x,2.4,0); g.add(l); lanterns.push(l); });
+  const vase = mesh(CG(.2,.14,.4,10), M(0x3b6ea5,.3), 0,1.7,.55, g);
+  for (let i = 0; i < 9; i++) mesh(SG(.14,8), M(i%2?0xd62839:0xff4d6d,.6), rnd(-.3,.3),2.0+rnd(0,.25),.55+rnd(-.25,.25), g);
+  for (let i = 0; i < 28; i++){ const a = i/28*Math.PI*2; mesh(SG(.14,8), glow, Math.cos(a)*10.6, 6.55, Math.sin(a)*10.6, g, false); }
+  [-1,1].forEach(s => { const l = new THREE.PointLight(0xffa24d,0,28); l.position.set(s*6,5,6); g.add(l); lanterns.push(l); });
+  const fz = z + 16, pole = M(0xe8e8e8,.4,.5);
+  [-9,9].forEach(x => mesh(CG(.18,.18,9,8), pole, x,4.5,fz, scene));
+  const ban = new THREE.Mesh(new THREE.PlaneGeometry(18,2.6), new THREE.MeshBasicMaterial({ map:makeLabel('FINISH'), side:THREE.DoubleSide }));
+  ban.position.set(0,8,fz); scene.add(ban);
+  const arch = M(0x2f9e44,.9); for (let i = 0; i < 40; i++){ const a = i/40*Math.PI; mesh(SG(.35,8), i%3?arch:M(0xff6b81,.7), Math.cos(a)*9, 4.2+Math.sin(a)*4.8-0, fz+.6, scene, false); }
+}
+function buildScenery(){
+  const d = new THREE.Object3D(), col = new THREE.Color(), pts = [];
+  for (let i = 0; i < 1700; i++){
+    const side = Math.random() < .5 ? 1 : -1, x = side > 0 ? rnd(15,130) : -rnd(15,36), z = -rnd(10, LEN+70);
+    if (Math.abs(z - WORLD.river) < 24) continue;
+    if (x > 18 && x < 110 && Math.abs(z - WORLD.fall) < 50) continue;
+    if (z < -LEN+80 && Math.abs(x) < 34) continue;
+    pts.push([x, z, rnd(.8,1.9), Math.random()]);
+  }
+  const n = pts.length;
+  const trunk = new THREE.InstancedMesh(CG(.22,.4,3,6), M(0x5a3b22,.95), n);
+  const c1 = new THREE.InstancedMesh(new THREE.ConeGeometry(2.3,5,8), M(0x2d6a32,.9), n);
+  const c2 = new THREE.InstancedMesh(new THREE.ConeGeometry(1.7,4,8), M(0x2d6a32,.9), n);
+  pts.forEach(([x,z,s,r], i) => {
+    d.rotation.set(0,r*6,0); d.scale.setScalar(s);
+    d.position.set(x,1.5*s,z); d.updateMatrix(); trunk.setMatrixAt(i,d.matrix);
+    d.position.y = 3.8*s; d.updateMatrix(); c1.setMatrixAt(i,d.matrix);
+    d.position.y = 6.2*s; d.scale.setScalar(s*.82); d.updateMatrix(); c2.setMatrixAt(i,d.matrix);
+    col.setHSL(.27+r*.08, .55, .17+r*.12); c1.setColorAt(i,col); c2.setColorAt(i,col);
+  });
+  [trunk,c1,c2].forEach(m => { m.castShadow = true; m.receiveShadow = true; scene.add(m); });
+
+  const bushN = 700, bush = new THREE.InstancedMesh(SG(1,8), M(0x3b8a3e,.95), bushN);
+  for (let i = 0; i < bushN; i++){
+    const side = Math.random() < .5 ? 1 : -1, x = side*rnd(9,48), z = -rnd(5, LEN+30); if (Math.abs(z-WORLD.river) < 22) { d.position.set(0,-50,0); } else d.position.set(x,.5,z);
+    d.rotation.set(0,Math.random()*3,0); d.scale.set(rnd(.8,1.8),rnd(.6,1.2),rnd(.8,1.8)); d.updateMatrix(); bush.setMatrixAt(i,d.matrix);
+    col.setHSL(.25+rnd(0,.1),.5,.2+rnd(0,.12)); bush.setColorAt(i,col);
+  }
+  bush.castShadow = true; scene.add(bush);
+
+  const gN = 4500, grass = new THREE.InstancedMesh(new THREE.ConeGeometry(.09,.7,3), M(0x4a9e46,1), gN);
+  for (let i = 0; i < gN; i++){
+    d.position.set(rnd(-45,45), .3, -rnd(0,LEN+40)); d.rotation.set(rnd(-.2,.2),Math.random()*3,rnd(-.2,.2)); d.scale.set(1,rnd(.6,1.6),1); d.updateMatrix(); grass.setMatrixAt(i,d.matrix);
+    col.setHSL(.24+rnd(0,.1),.55,.25+rnd(0,.15)); grass.setColorAt(i,col);
+  }
+  scene.add(grass);
+  const fN = 1100, flw = new THREE.InstancedMesh(SG(.14,6), M(0xffffff,.6), fN), pal = [0xff5d8f,0xffd93d,0xffffff,0xb784f5,0xff8c42];
+  for (let i = 0; i < fN; i++){
+    d.position.set(rnd(-30,30), .22, -rnd(0,LEN*.45)); d.rotation.set(0,0,0); d.scale.setScalar(rnd(.8,1.4)); d.updateMatrix(); flw.setMatrixAt(i,d.matrix);
+    col.setHex(pal[i%pal.length]); flw.setColorAt(i,col);
+  }
+  scene.add(flw);
+  const rN = 160, rocks = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1,0), M(0x7a7a7a,.95,0,{ flatShading:true }), rN);
+  for (let i = 0; i < rN; i++){
+    const s = rnd(.5,2.2); d.position.set((Math.random()<.5?-1:1)*rnd(10,40), s*.4, -rnd(0,LEN)); d.rotation.set(rnd(0,3),rnd(0,3),rnd(0,3)); d.scale.set(s,s*.7,s); d.updateMatrix(); rocks.setMatrixAt(i,d.matrix);
+  }
+  rocks.castShadow = true; scene.add(rocks);
+
+  const mtn = M(0x56687a,.95,0,{ flatShading:true }), snow = M(0xf5f8ff,.7,0,{ flatShading:true });
+  for (let i = 0; i < 26; i++){
+    const h = rnd(80,170), r = h*.55, x = (i%2?1:-1)*rnd(190,300) + (i%2?60:-60), z = -i*95;
+    mesh(new THREE.ConeGeometry(r,h,7), mtn, x,h/2-4,z, scene);
+    mesh(new THREE.ConeGeometry(r*.34,h*.3,7), snow, x,h*.86-4,z, scene, false);
+  }
+  const cm = new THREE.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:.92 }); cloudMat = cm;
+  for (let i = 0; i < 26; i++){
+    const c = new THREE.Group();
+    for (let j = 0; j < 5; j++){ const s = mesh(SG(rnd(10,20),8), cm, j*rnd(12,18)-30, rnd(-2,4), rnd(-6,6), c, false); s.scale.y = .55; }
+    c.position.set(rnd(-400,400), rnd(90,150), -rnd(0,LEN)); scene.add(c); clouds.push(c);
+  }
+}
+
+/* ===================== SCENE ===================== */
+function init3D(){
+  scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0xbfe3f5, 0.0024);
+  camera = new THREE.PerspectiveCamera(74, innerWidth/innerHeight, .1, 3200);
+  renderer = new THREE.WebGLRenderer({ antialias:true, powerPreference:'high-performance' });
+  renderer.setSize(innerWidth, innerHeight); renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08;
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  $('canvas-container').appendChild(renderer.domElement);
+
+  sky = new THREE.Mesh(new THREE.SphereGeometry(1500,32,16), new THREE.ShaderMaterial({
+    side:THREE.BackSide, depthWrite:false, fog:false,
+    uniforms:{ top:{value:new THREE.Color()}, bot:{value:new THREE.Color()} },
+    vertexShader:'varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'uniform vec3 top;uniform vec3 bot;varying vec3 vP;void main(){float h=clamp(normalize(vP).y,0.,1.);gl_FragColor=vec4(mix(bot,top,pow(h,.55)),1.);}'
+  }));
+  sky.frustumCulled = false; scene.add(sky);
+  sunMesh = new THREE.Mesh(SG(28,16), new THREE.MeshBasicMaterial({ color:0xfff1c1, fog:false })); sunMesh.frustumCulled = false; scene.add(sunMesh);
+  sunGlow = new THREE.Mesh(SG(70,16), new THREE.MeshBasicMaterial({ color:0xffd9a0, transparent:true, opacity:.25, fog:false, depthWrite:false })); sunGlow.frustumCulled = false; scene.add(sunGlow);
+
+  hemiLight = new THREE.HemisphereLight(0xe0f4ff, 0x2d6a32, .8); scene.add(hemiLight);
+  dirLight = new THREE.DirectionalLight(0xfff3d6, 1.2); dirLight.castShadow = true;
+  dirLight.shadow.mapSize.set(2048,2048); dirLight.shadow.bias = -.0004;
+  const sc = dirLight.shadow.camera; sc.near = 1; sc.far = 260; sc.left = sc.bottom = -50; sc.right = sc.top = 50;
+  scene.add(dirLight); scene.add(dirLight.target);
+
+  const groundTex = canvasTex(256,256,(c,w,h) => {
+    c.fillStyle = '#2f6e34'; c.fillRect(0,0,w,h);
+    for (let i = 0; i < 3500; i++){ c.fillStyle = Math.random() > .5 ? 'rgba(86,160,70,.4)' : 'rgba(22,58,26,.4)'; c.fillRect(Math.random()*w, Math.random()*h, 2, rnd(3,6)); }
+  });
+  groundTex.repeat.set(110, 330);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(550, LEN+700), new THREE.MeshStandardMaterial({ map:groundTex, roughness:.95 }));
+  ground.rotation.x = -Math.PI/2; ground.position.z = -(LEN+300)/2 + 150; ground.receiveShadow = true; scene.add(ground);
+  const pathTex = canvasTex(128,128,(c,w,h) => { c.fillStyle = '#8a6a45'; c.fillRect(0,0,w,h); for (let i = 0; i < 700; i++){ c.fillStyle = `rgba(${Math.random()<.5?'60,42,25':'170,140,100'},.35)`; c.fillRect(Math.random()*w,Math.random()*h,2,2); } });
+  pathTex.repeat.set(2, LEN/8);
+  const path = new THREE.Mesh(new THREE.PlaneGeometry(9, LEN+200), new THREE.MeshStandardMaterial({ map:pathTex, roughness:1 }));
+  path.rotation.x = -Math.PI/2; path.position.set(0,.03,-LEN/2); path.receiveShadow = true; scene.add(path);
+
+  const lakeTex = canvasTex(256,256,(c,w,h) => { c.fillStyle = '#1b6fb5'; c.fillRect(0,0,w,h); for (let i = 0; i < 120; i++){ c.strokeStyle = `rgba(255,255,255,${rnd(.05,.25)})`; c.beginPath(); const x = rnd(0,w), y = rnd(0,h); c.moveTo(x,y); c.lineTo(x+rnd(10,40),y); c.stroke(); } });
+  lakeTex.repeat.set(10, 120);
+  const lake = new THREE.Mesh(new THREE.PlaneGeometry(170, LEN+300), new THREE.MeshStandardMaterial({ map:lakeTex, roughness:.15, metalness:.4 }));
+  lake.rotation.x = -Math.PI/2; lake.position.set(-125,.04,-LEN/2); scene.add(lake); updaters.push(dt => lakeTex.offset.y += dt*.01);
+
+  buildScenery(); buildBridgeAndRiver(WORLD.river); buildWaterfall(WORLD.fall); buildPavilion(WORLD.finish);
+  setupObstacles();
+
+  sabitGroup = createHorseAndRider(0x161618, true, 'Sabit');
+  riyaGroup  = createHorseAndRider(0xf5f6f8, false, 'Riya');
+  sabitGroup.position.set(1.6,0,0); riyaGroup.position.set(-1.6,0,0);
+  scene.add(sabitGroup, riyaGroup);
+  playerGroup = selectedChar === 'Sabit' ? sabitGroup : riyaGroup;
+  remoteGroup = selectedChar === 'Sabit' ? riyaGroup : sabitGroup;
+  remoteTarget.x = remoteGroup.position.x; remoteTarget.z = 0;
+  updateDay(0); updateCamera(1, true);
+}
+function setupObstacles(){
+  const tiger = makeTiger(); tiger.position.set(3.5,0,WORLD.tiger); scene.add(tiger);
+  const eleph = makeElephant(); eleph.position.set(-4,0,WORLD.elephant); scene.add(eleph);
+  const snake = makeSnake(); snake.position.set(0,0,WORLD.snake); scene.add(snake);
+  let tigerFlee = false;
+  obstacles.push({ pos:tiger.position, r:11, done:false, fn(){
+    setStatus('A tiger blocks the trail! The horses freeze in fear...'); sfxRoar(); vibrate([250,100,350]);
+    isStopped = true; setTimeout(() => { isStopped = false; tigerFlee = true; setStatus('The tiger bolts into the forest. Ride on!'); }, 2800);
+  }});
+  obstacles.push({ pos:eleph.position, r:16, done:false, fn(){ setStatus('A giant elephant stands in the way — ride around her slowly.'); sfxTrumpet(); vibrate([150,80,150]); }, solid:4.8 });
+  obstacles.push({ pos:snake.position, r:7, done:false, fn(){
+    setStatus('A cobra rears up! The horses rear back.'); sfxHiss(); sfxNeigh(.8); vibrate([60,40,60,40,120]);
+    isStopped = true; setTimeout(() => { isStopped = false; setStatus('Ride past before it strikes!'); }, 1500);
+  }});
+  obstacles.push({ pos:new THREE.Vector3(0,0,WORLD.river), r:20, done:false, fn(){ setStatus('The old bridge creaks under the hooves... stay on the planks!'); sfxCreak(); vibrate([80,60,80]); } });
+  obstacles.push({ pos:new THREE.Vector3(52,0,WORLD.fall), r:90, done:false, fn(){ setStatus('A huge waterfall thunders ahead!'); vibrate(120); } });
+  updaters.push((dt, t) => {
+    tiger.userData.update(t, tigerFlee);
+    if (tigerFlee){ tiger.position.x += dt*22; tiger.position.z -= dt*4; tiger.rotation.y = Math.PI/2 - .2; if (tiger.position.x > 90) tiger.visible = false; }
+    eleph.userData.update(t); snake.userData.update(t);
+  });
+}
+
+/* ===================== DAY / NIGHT (the 4th dimension: time) ===================== */
+const cTopA = new THREE.Color(0x2f7fd8), cTopB = new THREE.Color(0x2a2d6a), cBotA = new THREE.Color(0xbfe3f5), cBotB = new THREE.Color(0xff9a5c);
+const cSunA = new THREE.Color(0xfff3d6), cSunB = new THREE.Color(0xff8a3d), cCloudB = new THREE.Color(0xffc9a0);
+function updateDay(p){
+  const el = THREE.MathUtils.lerp(58, 5, p) * Math.PI / 180;
+  sunDir.set(.25, Math.sin(el), -Math.cos(el)).normalize();
+  sky.material.uniforms.top.value.lerpColors(cTopA, cTopB, p);
+  sky.material.uniforms.bot.value.lerpColors(cBotA, cBotB, p);
+  scene.fog.color.copy(sky.material.uniforms.bot.value);
+  dirLight.color.lerpColors(cSunA, cSunB, p); dirLight.intensity = THREE.MathUtils.lerp(1.25, .75, p);
+  hemiLight.intensity = THREE.MathUtils.lerp(.8, .42, p);
+  sunMesh.material.color.lerpColors(new THREE.Color(0xfff1c1), new THREE.Color(0xff7a2e), p);
+  cloudMat.color.lerpColors(new THREE.Color(0xffffff), cCloudB, p);
+  lanterns.forEach(l => l.intensity = Math.max(0, (p - .6) / .4) * 1.8);
+}
+
+/* ===================== GAME LOOP ===================== */
+function updateCamera(dt, snap){
+  const p = playerGroup.position, tgt = new THREE.Vector3(p.x*.92, p.y + 4.8, p.z + 9.4);
+  if (snap) camera.position.copy(tgt); else camera.position.lerp(tgt, Math.min(1, dt*6));
+  camera.lookAt(p.x, p.y + 1.7, p.z - 5);
+}
+function updatePlayer(dt){
+  if (!gameActive || !playerGroup) return;
+  const p = playerGroup.position;
+  let dx = 0, dz = 0;
+  if (!isStopped){
+    if (controls.left) dx -= 1; if (controls.right) dx += 1; if (controls.up) dz -= 1; if (controls.down) dz += 1;
+    if (gyroEnabled){ if (Math.abs(tiltX) > .15) dx += tiltX; if (Math.abs(tiltY) > .15) dz += tiltY; }
+  }
+  onBridge = Math.abs(p.x) < 3.2 && Math.abs(p.z - WORLD.river) < 10;
+  const wasWater = inWater;
+  inWater = !onBridge && Math.abs(p.z - WORLD.river) < 8.6;
+  if (inWater && !wasWater){ setStatus('Splash! Deep water slows the horse — use the bridge.'); sfxSplash(); vibrate(100); }
+  speedMul = inWater ? .38 : 1;
+  const len = Math.hypot(dx, dz), speed = BASE_SPEED * (controls.sprint ? 1.5 : 1) * speedMul;
+  let moving = false;
+  if (len > .05){
+    moving = true; if (len > 1){ dx /= len; dz /= len; }
+    p.x = Math.max(-22, Math.min(22, p.x + dx*speed*dt)); p.z += dz*speed*dt; if (p.z > 6) p.z = 6;
+    playerGroup.rotation.y += (Math.atan2(-dx, -dz) - playerGroup.rotation.y) * Math.min(1, dt*10);
+    gallopPhase += dt * (controls.sprint ? 18 : 13); animateHorseAndRider(playerGroup, gallopPhase);
+    stepTimer -= dt; if (stepTimer <= 0){ sfxHoof(); stepTimer = controls.sprint ? .2 : .29; }
+  }
+  const ty = onBridge ? .5 : (inWater ? -.2 : 0); p.y += (ty - p.y) * Math.min(1, dt*8);
+  obstacles.forEach(o => {
+    const d = Math.hypot(p.x - o.pos.x, p.z - o.pos.z);
+    if (!o.done && d < o.r){ o.done = true; o.fn(); }
+    if (o.solid && d < o.solid){ const k = o.solid / (d || .01); p.x = o.pos.x + (p.x - o.pos.x)*k; p.z = o.pos.z + (p.z - o.pos.z)*k; p.x = Math.max(-22, Math.min(22, p.x)); }
+  });
+  if (moving && conn && conn.open) conn.send({ type:'move', x:p.x, y:p.y, z:p.z, ry:playerGroup.rotation.y });
+  checkChapters();
+  if (p.z < WORLD.finish + 14 && gameActive){ finishGame(false); if (conn && conn.open) conn.send({ type:'win' }); }
+  const prog = Math.min(1, -p.z / LEN);
+  $('dist').innerText = `Distance: ${Math.max(0, Math.round(-p.z))} / ${LEN} m`;
+  updateDay(prog);
+}
+function updateRemote(dt){
+  if (!remoteGroup) return;
+  const p = remoteGroup.position; remotePrev.copy(p);
+  if (isMultiplayer){
+    const k = Math.min(1, dt*10);
+    p.x += (remoteTarget.x - p.x)*k; p.y += (remoteTarget.y - p.y)*k; p.z += (remoteTarget.z - p.z)*k;
+    remoteGroup.rotation.y += (remoteTarget.ry - remoteGroup.rotation.y)*k;
+  } else {
+    const pp = playerGroup.position, side = selectedChar === 'Sabit' ? -3 : 3;
+    const tx = Math.max(-22, Math.min(22, pp.x + side)), tz = pp.z + 2.2, k = Math.min(1, dt*2.2);
+    p.x += (tx - p.x)*k; p.z += (tz - p.z)*k; p.y += (pp.y - p.y)*k;
+    remoteGroup.rotation.y += (playerGroup.rotation.y - remoteGroup.rotation.y)*Math.min(1,dt*4);
+  }
+  if (p.distanceTo(remotePrev) > .02){ remoteGroup.userData.animTime += dt*13; animateHorseAndRider(remoteGroup, remoteGroup.userData.animTime); }
+}
+function finishGame(fromPartner){
+  gameActive = false; sfxWin(); vibrate([200,100,200,100,400]);
+  if (!fromPartner && !isMultiplayer) {}
+  setTimeout(() => showModal('Epilogue · The Lanterns Glow',
+    `<p>As the sun melts into the lake, <b>Sabit</b> and <b>Riya</b> ride into the Lakeview Pavilion. Hundreds of lanterns light up the evening sky.</p>
+     <p>Riya covers her mouth in surprise — a candlelit table, a bouquet of red roses, and the whole valley glowing gold around them.</p>
+     <p style="color:#ffdd59">Sabit: "Happy anniversary, Riya. I'd cross a thousand valleys for you."<br>Riya: "And I'd ride beside you through every one."</p>
+     <p>Congratulations — you made it with ${Math.max(0,Math.floor(gameTimer/60))}m ${Math.floor(gameTimer%60)}s to spare!</p>`,
+    'Ride Again', () => location.reload()), 1200);
+}
+function updateNameTag(group, id){
+  const el = $(id); if (!group || !el || !camera) return;
+  const v = new THREE.Vector3(group.position.x, group.position.y + 3.45, group.position.z).project(camera);
+  if (v.z > 1){ el.style.display = 'none'; return; }
+  el.style.display = 'block'; el.style.left = ((v.x*.5+.5)*innerWidth) + 'px'; el.style.top = ((-v.y*.5+.5)*innerHeight) + 'px';
+}
+function animate(){
+  requestAnimationFrame(animate);
+  const dt = Math.min(clock.getDelta(), .05), t = clock.elapsedTime;
+  if (gameActive){
+    updatePlayer(dt);
+    birdTimer -= dt; if (birdTimer <= 0){ sfxBird(); birdTimer = 4 + Math.random()*5; }
+    neighTimer -= dt; if (neighTimer <= 0){ sfxNeigh(.6); neighTimer = 12 + Math.random()*8; }
+    gameTimer -= dt;
+    const m = Math.max(0, Math.floor(gameTimer/60)), s = Math.max(0, Math.floor(gameTimer%60));
+    $('timer').innerText = `Time: ${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    if (gameTimer <= 0){
+      gameActive = false;
+      showModal('Time is up', '<p>The stars came out before Sabit and Riya reached the pavilion. Try again — they are counting on you!</p>', 'Try Again', () => location.reload());
     }
+  }
+  updateRemote(dt);
+  updaters.forEach(u => u(dt, t));
+  clouds.forEach(c => { c.position.x += dt*3; if (c.position.x > 450) c.position.x = -450; });
+  setAmbient(dt);
+  const p = playerGroup.position;
+  sky.position.copy(camera.position);
+  sunMesh.position.copy(camera.position).addScaledVector(sunDir, 1100); sunGlow.position.copy(sunMesh.position);
+  dirLight.position.copy(p).addScaledVector(sunDir, 90); dirLight.target.position.copy(p);
+  const fovT = 74 + (controls.sprint && (controls.up) ? 7 : 0); camera.fov += (fovT - camera.fov)*Math.min(1,dt*4); camera.updateProjectionMatrix();
+  updateCamera(dt, false);
+  updateNameTag(sabitGroup, 'tag-sabit'); updateNameTag(riyaGroup, 'tag-riya');
+  renderer.render(scene, camera);
 }
-
-// ঝরনার অবিরাম শব্দ (Filtered Pink/White Noise)
-function startWaterfallAmbient() {
-    if (!audioCtx || ambientGain) return;
-    const bufferSize = audioCtx.sampleRate * 2;
-    const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
-    const data = noiseBuffer.getChannelData(0);
-    let b0 = 0, b1 = 0, b2 = 0;
-    for (let i = 0; i < bufferSize; i++) {
-        const white = Math.random() * 2 - 1;
-        b0 = 0.997 * b0 + white * 0.029;
-        b1 = 0.985 * b1 + white * 0.032;
-        b2 = 0.950 * b2 + white * 0.048;
-        data[i] = (b0 + b1 + b2 + white * 0.12) * 0.35;
-    }
-
-    const src = audioCtx.createBufferSource();
-    src.buffer = noiseBuffer;
-    src.loop = true;
-
-    const filter = audioCtx.createBiquadFilter();
-    filter.type = 'bandpass';
-    filter.frequency.value = 650;
-    filter.Q.value = 0.6;
-
-    ambientGain = audioCtx.createGain();
-    ambientGain.gain.value = soundEnabled ? 0.045 : 0.0001;
-
-    src.connect(filter);
-    filter.connect(ambientGain);
-    ambientGain.connect(audioCtx.destination);
-    src.start();
-}
-
-// ঘোড়ার খুরের শব্দ
-function playHoofStep() {
-    if (!soundEnabled) return;
-    const ctx = ensureAudio();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = 'triangle';
-    osc.frequency.setValueAtTime(145 + Math.random() * 30, now);
-    osc.frequency.exponentialRampToValueAtTime(48, now + 0.08);
-    gain.gain.setValueAtTime(0.14, now);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
-    osc.connect(gain);
-    gain.connect(ctx.destination);
-    osc.start(now);
-    osc.stop(now + 0.09);
-}
-
-// ঘোড়ার ডাক (Neigh)
-function playHorseNeigh() {
-    if (!soundEnabled) return;
-    const ctx = ensureAudio();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-    const osc = ctx.createOscillator();
-    const lfo = ctx.createOscillator();
-    const lfoGain = ctx.createGain();
-    const gain = ctx.createGain();
-
-    osc.type = 'sawtooth';
-    osc.frequency.setValueAtTime(340, now);
-    osc.frequency.linearRampToValueAtTime(520, now + 0.14);
-    osc.frequency.exponentialRampToValueAtTime(210, now + 0.55);
-
-    lfo.frequency.value = 18;
-    lfoGain.gain.value = 35;
-    lfo.connect(lfoGain);
-    lfoGain.connect(osc.frequency);
-
-    const filter = ctx.createBiquadFilter();
-    filter.type = 'lowpass';
-    filter.frequency.value = 1400;
-
-    gain.gain.setValueAtTime(0.001, now);
-    gain.gain.linearRampToValueAtTime(0.12, now + 0.08);
-    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
-
-    osc.connect(filter);
-    filter.connect(gain);
-    gain.connect(ctx.destination);
-
-    lfo.start(now);
-    osc.start(now);
-    lfo.stop(now + 0.6);
-    osc.stop(now + 0.6);
-}
-
-// পাখির ডাক
-function playBirdChirp() {
-    if (!soundEnabled) return;
-    const ctx = ensureAudio();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-    for (let i = 0; i < 2; i++) {
-        const t = now + i * 0.14;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(1900 + Math.random() * 500, t);
-        osc.frequency.exponentialRampToValueAtTime(2800 + Math.random() * 600, t + 0.09);
-        gain.gain.setValueAtTime(0.001, t);
-        gain.gain.linearRampToValueAtTime(0.06, t + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.001, t + 0.11);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(t);
-        osc.stop(t + 0.12);
-    }
-}
-
-// বাঘ/হাতি/সাপ/ব্রিজ/উইন সাউন্ড ইফেক্ট
-function playElementSound(type) {
-    if (!soundEnabled) return;
-    const ctx = ensureAudio();
-    if (!ctx) return;
-    const now = ctx.currentTime;
-
-    if (type === 'tiger') {
-        playHorseNeigh();
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(135, now);
-        osc.frequency.linearRampToValueAtTime(72, now + 0.45);
-        gain.gain.setValueAtTime(0.16, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.48);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.5);
-    } else if (type === 'elephant') {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sawtooth';
-        osc.frequency.setValueAtTime(260, now);
-        osc.frequency.exponentialRampToValueAtTime(680, now + 0.25);
-        osc.frequency.exponentialRampToValueAtTime(420, now + 0.55);
-        gain.gain.setValueAtTime(0.12, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.58);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.6);
-    } else if (type === 'snake') {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(3200, now);
-        osc.frequency.exponentialRampToValueAtTime(1500, now + 0.28);
-        gain.gain.setValueAtTime(0.09, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.3);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.32);
-    } else if (type === 'bridge') {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'square';
-        osc.frequency.setValueAtTime(110, now);
-        osc.frequency.exponentialRampToValueAtTime(55, now + 0.25);
-        gain.gain.setValueAtTime(0.1, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.28);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.3);
-    } else if (type === 'win') {
-        const notes = [523.25, 659.25, 783.99, 1046.5];
-        notes.forEach((freq, idx) => {
-            const t = now + idx * 0.14;
-            const osc = ctx.createOscillator();
-            const gain = ctx.createGain();
-            osc.type = 'triangle';
-            osc.frequency.setValueAtTime(freq, t);
-            gain.gain.setValueAtTime(0.12, t);
-            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.35);
-            osc.connect(gain);
-            gain.connect(ctx.destination);
-            osc.start(t);
-            osc.stop(t + 0.36);
-        });
-    }
-}
-
-// টাইপ করা লেখা বিপরীত ক্যারেক্টারের ভয়েসে (ছেলে হলে পুরুষ কণ্ঠ, মেয়ে হলে নারী কণ্ঠ) বলানো
-function speakAsOppositeCharacter(text, senderChar) {
-    if (!soundEnabled || !text) return;
-    if (!('speechSynthesis' in window)) return;
-
-    const oppositeIsMale = senderChar === 'Riya'; // Riya লিখলে Sabit (ছেলে) বলবে, Sabit লিখলে Riya (মেয়ে) বলবে
-    const utter = new SpeechSynthesisUtterance(text);
-
-    const voices = window.speechSynthesis.getVoices();
-    if (voices && voices.length > 0) {
-        const femaleHints = ['female', 'woman', 'zira', 'samantha', 'victoria', 'google uk english female', 'siri'];
-        const maleHints = ['male', 'man', 'david', 'daniel', 'mark', 'google uk english male'];
-        const hints = oppositeIsMale ? maleHints : femaleHints;
-
-        const chosen =
-            voices.find(v => hints.some(h => v.name.toLowerCase().includes(h))) ||
-            voices[0];
-        if (chosen) utter.voice = chosen;
-    }
-
-    utter.pitch = oppositeIsMale ? 0.78 : 1.32;
-    utter.rate = 0.98;
-    window.speechSynthesis.cancel();
-    window.speechSynthesis.speak(utter);
-}
-
-function sendChatMessage() {
-    const input = document.getElementById('chat-input');
-    const msg = input.value.trim();
-    if (!msg) return;
-    ensureAudio();
-
-    const speakerLabel = selectedChar === 'Sabit' ? 'Riya (ভয়েস)' : 'Sabit (ভয়েস)';
-    document.getElementById('status').innerText = `${speakerLabel}: "${msg}"`;
-    speakAsOppositeCharacter(msg, selectedChar);
-
-    if (conn && conn.open) {
-        conn.send({ type: 'chat', text: msg, sender: selectedChar });
-    }
-    input.value = '';
-}
-
-function selectCharacter(charName) {
-    selectedChar = charName;
-    document.getElementById('btn-sabit').classList.toggle('active', charName === 'Sabit');
-    document.getElementById('btn-riya').classList.toggle('active', charName === 'Riya');
-}
-
-function startSinglePlayer() {
-    ensureAudio();
-    isMultiplayer = false;
-    setupUIForGame();
-    init3D(false);
-    setupObstacles();
-    gameActive = true;
-}
-
-function startHost() {
-    ensureAudio();
-    isMultiplayer = true;
-    peer = new Peer();
-    peer.on('open', (id) => {
-        document.getElementById('roomCodeDisplay').innerText = "আপনার রুম কোড: " + id;
-    });
-    peer.on('connection', (connection) => {
-        conn = connection;
-        setupConnection();
-    });
-}
-
-function startJoin() {
-    ensureAudio();
-    const targetId = document.getElementById('roomInput').value.trim();
-    if (!targetId) return;
-    isMultiplayer = true;
-    peer = new Peer();
-    peer.on('open', () => {
-        conn = peer.connect(targetId);
-        setupConnection();
-    });
-}
-
-function setupConnection() {
-    conn.on('open', () => {
-        setupUIForGame();
-        init3D(true);
-        setupObstacles();
-        gameActive = true;
-    });
-
-    conn.on('data', (data) => {
-        if (data.type === 'move' && remoteGroup) {
-            remoteGroup.position.set(data.x, data.y, data.z);
-            remoteGroup.userData.animTime += 0.25;
-            animateHorseAndRider(remoteGroup, remoteGroup.userData.animTime);
-        }
-        if (data.type === 'chat' && data.text) {
-            const speakerLabel = data.sender === 'Sabit' ? 'Riya (ভয়েস)' : 'Sabit (ভয়েস)';
-            document.getElementById('status').innerText = `${speakerLabel}: "${data.text}"`;
-            speakAsOppositeCharacter(data.text, data.sender);
-        }
-        if (data.type === 'win') {
-            gameActive = false;
-            playElementSound('win');
-            document.getElementById('status').innerText = "কনগ্রাচুলেশন! Sabit ও Riya গন্তব্যে পৌঁছেছেন! ডিনার ও ফুলের তোড়া প্রস্তুত!";
-        }
-    });
-}
-
-function setupUIForGame() {
-    document.getElementById('lobby').style.display = 'none';
-    document.getElementById('canvas-container').style.display = 'block';
-    document.getElementById('top-chat-bar').style.display = 'flex';
-    document.getElementById('mobile-controls').style.display = 'flex';
-    document.getElementById('gyro-toggle').style.display = 'block';
-    document.getElementById('tag-sabit').style.display = 'block';
-    if (isMultiplayer) {
-        document.getElementById('tag-riya').style.display = 'block';
-    }
-    bindControlButtons();
-}
-
-function bindControlButtons() {
-    const map = [
-        { id: 'btn-up', key: 'up' },
-        { id: 'btn-down', key: 'down' },
-        { id: 'btn-left', key: 'left' },
-        { id: 'btn-right', key: 'right' }
-    ];
-
-    map.forEach(({ id, key }) => {
-        const btn = document.getElementById(id);
-        if (!btn) return;
-
-        const press = (e) => {
-            e.preventDefault();
-            ensureAudio();
-            controls[key] = true;
-            btn.classList.add('pressed');
-        };
-        const release = (e) => {
-            e.preventDefault();
-            controls[key] = false;
-            btn.classList.remove('pressed');
-        };
-
-        btn.addEventListener('pointerdown', press);
-        btn.addEventListener('pointerup', release);
-        btn.addEventListener('pointerleave', release);
-        btn.addEventListener('pointercancel', release);
-    });
-
-    const chatInput = document.getElementById('chat-input');
-    if (chatInput) {
-        chatInput.addEventListener('keydown', (e) => {
-            if (e.key === 'Enter') {
-                e.preventDefault();
-                sendChatMessage();
-            }
-        });
-    }
-
-    window.addEventListener('keydown', (e) => {
-        if (document.activeElement === chatInput) return;
-        if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') controls.up = true;
-        if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') controls.down = true;
-        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') controls.left = true;
-        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') controls.right = true;
-    });
-
-    window.addEventListener('keyup', (e) => {
-        if (e.key === 'ArrowUp' || e.key === 'w' || e.key === 'W') controls.up = false;
-        if (e.key === 'ArrowDown' || e.key === 's' || e.key === 'S') controls.down = false;
-        if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') controls.left = false;
-        if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') controls.right = false;
-    });
-}
-
-function toggleGyro() {
-    ensureAudio();
-    const btn = document.getElementById('gyro-toggle');
-    if (gyroEnabled) {
-        gyroEnabled = false;
-        tiltX = 0;
-        tiltY = 0;
-        btn.innerText = "টিল্ট (Gyro): অফ";
-        return;
-    }
-
-    const enableListener = () => {
-        window.addEventListener('deviceorientation', handleDeviceOrientation, true);
-        gyroEnabled = true;
-        btn.innerText = "টিল্ট (Gyro): অন";
-    };
-
-    if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function') {
-        DeviceOrientationEvent.requestPermission()
-            .then((res) => {
-                if (res === 'granted') enableListener();
-                else btn.innerText = "টিল্ট অনুমতি মেলেনি";
-            })
-            .catch(() => {
-                btn.innerText = "টিল্ট অনুমোদন হয়নি";
-            });
-    } else if ('DeviceOrientationEvent' in window) {
-        enableListener();
-    } else {
-        btn.innerText = "টিল্ট সাপোর্ট নেই";
-    }
-}
-
-function handleDeviceOrientation(e) {
-    if (!gyroEnabled) return;
-    const g = e.gamma || 0;
-    const b = e.beta || 45;
-    tiltX = Math.max(-1, Math.min(1, g / 25));
-    const deltaBeta = b - 45;
-    tiltY = Math.max(-1, Math.min(1, deltaBeta / 25));
-}
-
-function createGroundTexture() {
-    const canvas = document.createElement('canvas');
-    canvas.width = 256;
-    canvas.height = 256;
-    const ctx = canvas.getContext('2d');
-    ctx.fillStyle = '#2d6a32';
-    ctx.fillRect(0, 0, 256, 256);
-
-    for (let i = 0; i < 2000; i++) {
-        const x = Math.random() * 256;
-        const y = Math.random() * 256;
-        ctx.fillStyle = Math.random() > 0.5 ? 'rgba(72, 145, 62, 0.35)' : 'rgba(24, 62, 28, 0.35)';
-        ctx.fillRect(x, y, 2, 4);
-    }
-    const tex = new THREE.CanvasTexture(canvas);
-    tex.wrapS = THREE.RepeatWrapping;
-    tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(45, 220);
-    return tex;
-}
-
-function createRiderCharacter(isMale) {
-    const rider = new THREE.Group();
-
-    const skinMat = new THREE.MeshStandardMaterial({ color: 0xf0be8c, roughness: 0.55, metalness: 0.02 });
-    const shirtMat = new THREE.MeshStandardMaterial({
-        color: isMale ? 0x1b4f72 : 0xc0392b,
-        roughness: 0.65,
-        metalness: 0.05
-    });
-    const pantsMat = new THREE.MeshStandardMaterial({
-        color: isMale ? 0x2c3e50 : 0x34495e,
-        roughness: 0.75,
-        metalness: 0.05
-    });
-    const hairMat = new THREE.MeshStandardMaterial({
-        color: isMale ? 0x1c140d : 0x2b1810,
-        roughness: 0.6,
-        metalness: 0.05
-    });
-
-    const torso = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.82, 0.38), shirtMat);
-    torso.position.set(0, 2.12, 0.05);
-    torso.castShadow = true;
-    rider.add(torso);
-
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.25, 18, 18), skinMat);
-    head.position.set(0, 2.78, 0.05);
-    head.castShadow = true;
-    rider.add(head);
-
-    const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.265, 18, 18), hairMat);
-    hairCap.position.set(0, 2.83, 0.08);
-    hairCap.scale.set(1.02, 0.95, 1.05);
-    hairCap.castShadow = true;
-    rider.add(hairCap);
-
-    if (!isMale) {
-        const backHair = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.55, 0.16), hairMat);
-        backHair.position.set(0, 2.52, 0.25);
-        backHair.castShadow = true;
-        rider.add(backHair);
-    }
-
-    const armGeo = new THREE.BoxGeometry(0.14, 0.52, 0.14);
-    const leftArm = new THREE.Mesh(armGeo, shirtMat);
-    leftArm.position.set(-0.35, 2.02, -0.12);
-    leftArm.rotation.x = -0.55;
-    leftArm.castShadow = true;
-    rider.add(leftArm);
-
-    const rightArm = new THREE.Mesh(armGeo, shirtMat);
-    rightArm.position.set(0.35, 2.02, -0.12);
-    rightArm.rotation.x = -0.55;
-    rightArm.castShadow = true;
-    rider.add(rightArm);
-
-    const legGeo = new THREE.BoxGeometry(0.16, 0.55, 0.18);
-    const leftLeg = new THREE.Mesh(legGeo, pantsMat);
-    leftLeg.position.set(-0.44, 1.48, 0.06);
-    leftLeg.castShadow = true;
-    rider.add(leftLeg);
-
-    const rightLeg = new THREE.Mesh(legGeo, pantsMat);
-    rightLeg.position.set(0.44, 1.48, 0.06);
-    rightLeg.castShadow = true;
-    rider.add(rightLeg);
-
-    return rider;
-}
-
-function createHorseAndRider(horseHex, isMale, name) {
-    const group = new THREE.Group();
-
-    const horseMat = new THREE.MeshStandardMaterial({
-        color: horseHex,
-        roughness: 0.42,
-        metalness: 0.08
-    });
-    const maneMat = new THREE.MeshStandardMaterial({
-        color: isMale ? 0x090909 : 0xd8dce3,
-        roughness: 0.75,
-        metalness: 0.05
-    });
-    const saddleMat = new THREE.MeshStandardMaterial({
-        color: 0x5c2c16,
-        roughness: 0.6,
-        metalness: 0.1
-    });
-
-    const body = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.92, 2.05), horseMat);
-    body.position.set(0, 1.28, 0);
-    body.castShadow = true;
-    body.receiveShadow = true;
-    group.add(body);
-
-    const saddle = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.18, 0.72), saddleMat);
-    saddle.position.set(0, 1.76, 0.05);
-    saddle.castShadow = true;
-    group.add(saddle);
-
-    const neck = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.78, 0.58), horseMat);
-    neck.position.set(0, 1.78, -0.92);
-    neck.rotation.x = 0.45;
-    neck.castShadow = true;
-    group.add(neck);
-
-    const head = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.44, 0.82), horseMat);
-    head.position.set(0, 2.12, -1.35);
-    head.rotation.x = 0.25;
-    head.castShadow = true;
-    group.add(head);
-
-    const mane = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.65, 0.5), maneMat);
-    mane.position.set(0, 1.92, -0.82);
-    mane.rotation.x = 0.45;
-    group.add(mane);
-
-    const tail = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.85, 0.16), maneMat);
-    tail.position.set(0, 1.15, 1.12);
-    tail.rotation.x = 0.25;
-    tail.castShadow = true;
-    group.add(tail);
-
-    const legGeo = new THREE.BoxGeometry(0.2, 0.92, 0.22);
-    const legConfigs = [
-        { name: 'fl', x: -0.3, y: 0.88, z: -0.75 },
-        { name: 'fr', x:  0.3, y: 0.88, z: -0.75 },
-        { name: 'bl', x: -0.3, y: 0.88, z:  0.75 },
-        { name: 'br', x:  0.3, y: 0.88, z:  0.75 }
-    ];
-    const legs = {};
-    legConfigs.forEach(cfg => {
-        const pivot = new THREE.Group();
-        pivot.position.set(cfg.x, cfg.y, cfg.z);
-        const mesh = new THREE.Mesh(legGeo, horseMat);
-        mesh.position.set(0, -0.44, 0);
-        mesh.castShadow = true;
-        pivot.add(mesh);
-        group.add(pivot);
-        legs[cfg.name] = pivot;
-    });
-
-    const rider = createRiderCharacter(isMale);
-    group.add(rider);
-
-    group.userData = { name, legs, rider, animTime: 0 };
-    return group;
-}
-
-function animateHorseAndRider(group, t) {
-    if (!group || !group.userData.legs) return;
-    const { fl, fr, bl, br } = group.userData.legs;
-    const swing = Math.sin(t) * 0.45;
-    fl.rotation.x = swing;
-    br.rotation.x = swing;
-    fr.rotation.x = -swing;
-    bl.rotation.x = -swing;
-
-    if (group.userData.rider) {
-        group.userData.rider.position.y = Math.abs(Math.sin(t)) * 0.06;
-    }
-}
-
-function init3D(withGuest) {
-    scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x8ecae6);
-    scene.fog = new THREE.FogExp2(0x8ecae6, 0.0032);
-
-    camera = new THREE.PerspectiveCamera(74, window.innerWidth / window.innerHeight, 0.1, 1000);
-
-    renderer = new THREE.WebGLRenderer({ antialias: true });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.06;
-    document.getElementById('canvas-container').appendChild(renderer.domElement);
-
-    const hemiLight = new THREE.HemisphereLight(0xe0f4ff, 0x2d6a32, 0.78);
-    scene.add(hemiLight);
-
-    const dirLight = new THREE.DirectionalLight(0xfff3d6, 1.15);
-    dirLight.position.set(30, 50, 25);
-    dirLight.castShadow = true;
-    dirLight.shadow.mapSize.width = 1024;
-    dirLight.shadow.mapSize.height = 1024;
-    dirLight.shadow.camera.near = 2;
-    dirLight.shadow.camera.far = 180;
-    const d = 45;
-    dirLight.shadow.camera.left = -d;
-    dirLight.shadow.camera.right = d;
-    dirLight.shadow.camera.top = d;
-    dirLight.shadow.camera.bottom = -d;
-    scene.add(dirLight);
-
-    const groundTex = createGroundTexture();
-    const ground = new THREE.Mesh(
-        new THREE.PlaneGeometry(240, 1000),
-        new THREE.MeshStandardMaterial({ map: groundTex, roughness: 0.85, metalness: 0.04 })
-    );
-    ground.rotation.x = -Math.PI / 2;
-    ground.position.z = -300;
-    ground.receiveShadow = true;
-    scene.add(ground);
-
-    const sea = new THREE.Mesh(
-        new THREE.PlaneGeometry(160, 1000),
-        new THREE.MeshStandardMaterial({ color: 0x1d70b8, roughness: 0.25, metalness: 0.35 })
-    );
-    sea.rotation.x = -Math.PI / 2;
-    sea.position.set(-65, -0.05, -300);
-    scene.add(sea);
-
-    const mountainMat = new THREE.MeshStandardMaterial({ color: 0x4a5d68, roughness: 0.9, metalness: 0.05 });
-    for (let i = 0; i < 8; i++) {
-        const m = new THREE.Mesh(new THREE.ConeGeometry(28 + (i % 3) * 8, 36 + (i % 4) * 9, 6), mountainMat);
-        m.position.set(55 + (i % 2) * 14, 16, -35 - i * 48);
-        m.castShadow = true;
-        scene.add(m);
-    }
-
-    sabitGroup = createHorseAndRider(0x161618, true, "Sabit");
-    sabitGroup.position.set(1.4, 0, 0);
-    scene.add(sabitGroup);
-
-    if (withGuest) {
-        riyaGroup = createHorseAndRider(0xf5f6f8, false, "Riya");
-        riyaGroup.position.set(-1.4, 0, 0);
-        scene.add(riyaGroup);
-    }
-
-    if (selectedChar === 'Sabit') {
-        playerGroup = sabitGroup;
-        remoteGroup = withGuest ? riyaGroup : null;
-    } else {
-        playerGroup = withGuest ? riyaGroup : createHorseAndRider(0xf5f6f8, false, "Riya");
-        if (!withGuest) {
-            scene.remove(sabitGroup);
-            sabitGroup = null;
-            playerGroup.position.set(0, 0, 0);
-            scene.add(playerGroup);
-            riyaGroup = playerGroup;
-        }
-        remoteGroup = withGuest ? sabitGroup : null;
-    }
-
-    updateCameraFollow();
-    animate();
-}
-
-function setupObstacles() {
-    createObstacle('tiger', 0xe67e22, new THREE.Vector3(2.2, 0.8, -32), "বাঘ সামনে! ঘোড়া ভয় পেয়ে দাঁড়িয়ে গেছে।", true);
-    createObstacle('elephant', 0x5d6d7e, new THREE.Vector3(-2.2, 1.1, -65), "হাতি দাঁড়িয়ে আছে! পাশ কাটিয়ে সাবধানে চলুন।", false);
-    createObstacle('snake', 0x27ae60, new THREE.Vector3(1.2, 0.35, -105), "রাস্তায় সাপ! সাবধানে পার হোন।", false);
-
-    const bridge = new THREE.Mesh(
-        new THREE.BoxGeometry(7, 0.5, 11),
-        new THREE.MeshStandardMaterial({ color: 0x7e4a27, roughness: 0.82, metalness: 0.05 })
-    );
-    bridge.position.set(0, 0.25, -150);
-    bridge.castShadow = true;
-    bridge.receiveShadow = true;
-    scene.add(bridge);
-    obstacles.push({ mesh: bridge, kind: 'bridge', message: "ভাঙ্গা ব্রিজ! সাবধানে পার হোন।", stopsPlayer: false, passed: false });
-
-    const finish = new THREE.Mesh(
-        new THREE.BoxGeometry(22, 1, 1.2),
-        new THREE.MeshStandardMaterial({ color: 0xff4757, roughness: 0.4, metalness: 0.2 })
-    );
-    finish.position.set(0, 0.5, -200);
-    finish.castShadow = true;
-    finish.receiveShadow = true;
-    scene.add(finish);
-}
-
-function createObstacle(kind, color, pos, message, stopsPlayer) {
-    const mesh = new THREE.Mesh(
-        new THREE.BoxGeometry(1.6, 1.6, 1.6),
-        new THREE.MeshStandardMaterial({ color, roughness: 0.5, metalness: 0.1 })
-    );
-    mesh.position.copy(pos);
-    mesh.castShadow = true;
-    mesh.receiveShadow = true;
-    scene.add(mesh);
-    obstacles.push({ mesh, kind, message, stopsPlayer, passed: false });
-}
-
-function updatePlayerMovement(dt) {
-    if (!gameActive || isStopped || !playerGroup) return;
-
-    let dx = 0;
-    let dz = 0;
-
-    if (controls.left) dx -= 1;
-    if (controls.right) dx += 1;
-    if (controls.up) dz -= 1;
-    if (controls.down) dz += 1;
-
-    if (gyroEnabled) {
-        if (Math.abs(tiltX) > 0.15) dx += tiltX;
-        if (Math.abs(tiltY) > 0.15) dz += tiltY;
-    }
-
-    const len = Math.hypot(dx, dz);
-    if (len > 0.05) {
-        if (len > 1) {
-            dx /= len;
-            dz /= len;
-        }
-        playerGroup.position.x += dx * moveSpeed * dt;
-        playerGroup.position.z += dz * moveSpeed * dt;
-        playerGroup.position.x = Math.max(-22, Math.min(22, playerGroup.position.x));
-
-        const targetYaw = Math.atan2(-dx, -dz);
-        playerGroup.rotation.y = targetYaw;
-
-        gallopPhase += dt * 13;
-        animateHorseAndRider(playerGroup, gallopPhase);
-
-        stepSoundTimer -= dt;
-        if (stepSoundTimer <= 0) {
-            playHoofStep();
-            stepSoundTimer = 0.28;
-        }
-
-        if (conn && conn.open) {
-            conn.send({ type: 'move', x: playerGroup.position.x, y: playerGroup.position.y, z: playerGroup.position.z });
-        }
-
-        checkCollisions();
-    }
-
-    updateCameraFollow();
-}
-
-function updateCameraFollow() {
-    if (!playerGroup || !camera) return;
-    camera.position.set(playerGroup.position.x, playerGroup.position.y + 4.8, playerGroup.position.z + 9.2);
-    camera.lookAt(playerGroup.position.x, playerGroup.position.y + 1.7, playerGroup.position.z - 5);
-}
-
-function checkCollisions() {
-    obstacles.forEach(obs => {
-        const dist = playerGroup.position.distanceTo(obs.mesh.position);
-        if (dist < 3.4 && !obs.passed) {
-            obs.passed = true;
-            document.getElementById('status').innerText = obs.message;
-            playElementSound(obs.kind);
-
-            if (obs.stopsPlayer) {
-                isStopped = true;
-                setTimeout(() => {
-                    isStopped = false;
-                    document.getElementById('status').innerText = "যাত্রা আবার শুরু করুন।";
-                }, 2500);
-            }
-        }
-    });
-
-    if (playerGroup.position.z < -198) {
-        gameActive = false;
-        playElementSound('win');
-        const msg = isMultiplayer
-            ? "কনগ্রাচুলেশন! Sabit ও Riya গন্তব্যে পৌঁছেছেন! ডিনার ও ফুলের তোড়া প্রস্তুত!"
-            : `কনগ্রাচুলেশন ${selectedChar}! আপনি গন্তব্যে পৌঁছেছেন! ডিনার ও ফুলের তোড়া প্রস্তুত!`;
-        document.getElementById('status').innerText = msg;
-        if (conn && conn.open) conn.send({ type: 'win' });
-    }
-}
-
-function updateNameTag(group, elementId) {
-    const el = document.getElementById(elementId);
-    if (!group || !el || !camera) {
-        if (el) el.style.display = 'none';
-        return;
-    }
-
-    const worldPos = new THREE.Vector3(group.position.x, group.position.y + 3.45, group.position.z);
-    worldPos.project(camera);
-
-    if (worldPos.z > 1) {
-        el.style.display = 'none';
-        return;
-    }
-
-    el.style.display = 'block';
-    const x = (worldPos.x * 0.5 + 0.5) * window.innerWidth;
-    const y = (-worldPos.y * 0.5 + 0.5) * window.innerHeight;
-    el.style.left = `${x}px`;
-    el.style.top = `${y}px`;
-}
-
-function animate() {
-    requestAnimationFrame(animate);
-    const dt = Math.min(clock.getDelta(), 0.05);
-
-    if (gameActive) {
-        updatePlayerMovement(dt);
-
-        birdSoundTimer -= dt;
-        if (birdSoundTimer <= 0) {
-            playBirdChirp();
-            birdSoundTimer = 4.5 + Math.random() * 4;
-        }
-
-        neighSoundTimer -= dt;
-        if (neighSoundTimer <= 0) {
-            playHorseNeigh();
-            neighSoundTimer = 11 + Math.random() * 6;
-        }
-
-        gameTimer -= dt;
-        let mins = Math.max(0, Math.floor(gameTimer / 60));
-        let secs = Math.max(0, Math.floor(gameTimer % 60));
-        document.getElementById('timer').innerText = `টাইম: 0${mins}:${secs < 10 ? '0' : ''}${secs}`;
-
-        if (gameTimer <= 0) {
-            gameActive = false;
-            document.getElementById('status').innerText = "সময় শেষ! আপনারা গন্তব্যে পৌঁছাতে পারেননি।";
-        }
-    }
-
-    updateNameTag(sabitGroup, 'tag-sabit');
-    updateNameTag(riyaGroup, 'tag-riya');
-
-    if (renderer && scene && camera) {
-        renderer.render(scene, camera);
-    }
-}
-
-window.addEventListener('resize', () => {
-    if (!camera || !renderer) return;
-    camera.aspect = window.innerWidth / window.innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+addEventListener('resize', () => {
+  if (!camera || !renderer) return;
+  camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight); renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 });
 </script>
 </body>
