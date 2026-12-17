@@ -10,7 +10,2245 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
 body{margin:0;overflow:hidden;font-family:system-ui,Segoe UI,sans-serif;background:#000;touch-action:none}
 #lobby,#modal{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#fff;background:rgba(12,16,24,.94);padding:22px;border-radius:16px;text-align:center;z-index:25;border:1px solid rgba(255,255,255,.16);width:350px;max-width:92vw;max-height:92vh;overflow-y:auto;box-shadow:0 20px 50px rgba(0,0,0,.75)}
+#modal{display:none;z-index:30;width:420px;line-heigh<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Horse Riding: Sabit &amp; Riya</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+body{margin:0;overflow:hidden;font-family:system-ui,Segoe UI,sans-serif;background:#000;touch-action:none}
+#lobby,#modal{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#fff;background:rgba(12,16,24,.94);padding:22px;border-radius:16px;text-align:center;z-index:25;border:1px solid rgba(255,255,255,.16);width:350px;max-width:92vw;max-height:92vh;overflow-y:auto;box-shadow:0 20px 50px rgba(0,0,0,.75)}
 #modal{display:none;z-index:30;width:420px;line-height:1.5}
+#modal h2{color:#ffb347;margin:0 0 10px}#modal p{font-size:14px;color:#dfe6f0;margin:8px 0}
+input,button{padding:11px 14px;margin:6px 0;border-radius:10px;border:none;font-size:15px;width:100%}
+input{background:#1e2430;color:#fff;border:1px solid #3a4458;user-select:text}
+button{background:#ff4757;color:#fff;cursor:pointer;font-weight:bold;transition:.2s}
+button:active{transform:scale(.97)}button:hover{background:#ff6b81}
+.char-row{display:flex;gap:10px;margin:8px 0 12px}
+.char-btn{flex:1;background:#232a38;border:2px solid #3c465c;color:#cfd8ea;padding:10px 8px;border-radius:10px}
+.char-btn.active{background:rgba(255,71,87,.24);border-color:#ff4757;color:#fff}
+.mode-btn{background:#1e90ff}.mode-btn:hover{background:#3aa0ff}
+.solo-btn{background:#2ed573;color:#09130d}.solo-btn:hover{background:#48e589}
+.copy-btn{background:#ffa502;color:#1b1200}.copy-btn:hover{background:#ffb83a}
+#canvas-container{width:100vw;height:100vh;display:none}
+#ui{position:absolute;top:10px;left:10px;color:#fff;pointer-events:none;font-family:monospace;font-size:15px;text-shadow:2px 2px 6px rgba(0,0,0,.9);z-index:12}
+#status{font-size:12px;color:#ffdd59;margin-top:4px;max-width:58vw;background:rgba(0,0,0,.5);padding:5px 8px;border-radius:8px}
+#story{position:fixed;top:14%;left:50%;transform:translateX(-50%);z-index:14;width:520px;max-width:88vw;text-align:center;color:#fff;background:linear-gradient(180deg,rgba(20,14,30,.82),rgba(20,14,30,.6));padding:12px 18px;border-radius:14px;border:1px solid rgba(255,200,120,.45);opacity:0;transition:opacity .8s;pointer-events:none}
+#story b{display:block;color:#ffb347;letter-spacing:1px;font-size:13px;margin-bottom:4px;text-transform:uppercase}
+#story span{font-size:14px;line-height:1.45}
+#top-chat-bar{position:fixed;top:10px;right:10px;display:none;align-items:center;gap:5px;z-index:16;background:rgba(12,16,24,.78);padding:4px 6px;border-radius:10px;border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(6px)}
+#chat-log{position:fixed;top:54px;right:10px;width:min(290px,72vw);max-height:25vh;overflow:auto;display:none;z-index:16;padding:8px 10px;border-radius:10px;background:rgba(8,12,20,.72);border:1px solid rgba(255,255,255,.18);color:#fff;font-size:12px;line-height:1.4;pointer-events:auto;backdrop-filter:blur(6px)}#chat-log .line{margin:2px 0;overflow-wrap:anywhere}#chat-log .who{color:#ffd27a;font-weight:800}
+#aim-reticle{position:fixed;left:50%;top:47%;transform:translate(-50%,-50%);display:none;z-index:17;color:#ff5252;font-size:34px;font-weight:900;text-shadow:0 0 8px #000;pointer-events:none}
+#chat-input{width:125px;padding:5px 8px;margin:0;font-size:12px;border-radius:7px;background:#1a2130;color:#fff;border:1px solid #3b465c}
+.mini-btn{width:auto;padding:5px 8px;margin:0;font-size:11px;border-radius:7px;background:#1e90ff;color:#fff}
+.mini-btn.muted{background:#57606f}
+#mobile-controls{position:fixed;right:14px;bottom:max(18px, env(safe-area-inset-bottom));display:none;flex-direction:column;align-items:center;gap:8px;z-index:15;touch-action:none}
+.dpad-middle{display:flex;align-items:center;gap:8px}
+.ctrl-btn{width:clamp(48px, 14vw, 60px);height:clamp(48px, 14vw, 60px);border-radius:16px;background:rgba(18,24,38,.72);border:1.5px solid rgba(255,255,255,.32);color:#fff;font-size:22px;font-weight:bold;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);box-shadow:0 8px 20px rgba(0,0,0,.45);margin:0;padding:0}
+.ctrl-btn.pressed,.ctrl-btn:active{background:rgba(255,71,87,.85);border-color:#fff;transform:scale(.93)}
+#gyro-toggle{position:fixed;left:14px;bottom:max(18px, env(safe-area-inset-bottom));display:none;z-index:15;width:auto;padding:9px 12px;font-size:12px;border-radius:10px;background:rgba(18,24,38,.72);border:1px solid rgba(255,255,255,.25)}
+.name-tag{position:absolute;transform:translate(-50%,-100%);padding:3px 9px;border-radius:7px;font-size:12px;font-weight:bold;color:#fff;background:rgba(10,14,22,.78);border:1px solid rgba(255,255,255,.28);pointer-events:none;white-space:nowrap;display:none;z-index:8}
+@keyframes bouquetPop{0%{transform:translateY(30px) scale(.2);opacity:0}70%{transform:translateY(-5px) scale(1.15);opacity:1}100%{transform:translateY(0) scale(1);opacity:1}}
+</style>
+</head>
+<body>
+
+<div id="lobby">
+  <h2 style="color:#ff4757;margin:0 0 2px">HORSE RIDING</h2>
+  <div style="font-size:13px;color:#ffd27a;margin-bottom:3px;font-weight:800;letter-spacing:1.5px">SABIT &amp; RIYA</div>
+  <div style="font-size:12px;color:#a4b0be;margin-bottom:10px">A cinematic valley adventure · Shared Room: riyasabit</div>
+  <div class="char-row">
+    <button type="button" id="btn-sabit" class="char-btn active" onclick="selectCharacter('Sabit')">Boy: Sabit<br><span style="font-size:11px;opacity:.8">Black horse</span></button>
+    <button type="button" id="btn-riya" class="char-btn" onclick="selectCharacter('Riya')">Girl: Riya<br><span style="font-size:11px;opacity:.8">White horse</span></button>
+  </div>
+  <button type="button" class="solo-btn" onclick="startSinglePlayer()">Solo Ride</button>
+  <hr style="border:0;border-top:1px solid rgba(255,255,255,.12);margin:12px 0">
+  <button type="button" class="mode-btn" onclick="startHost()">Create Room · riyasabit</button>
+  <div id="codeRow" style="display:none">
+    <div id="roomCodeDisplay" style="color:#00d2d3;font-weight:bold;font-size:13px;word-break:break-all;margin:6px 0"></div>
+    <button type="button" id="copyBtn" class="copy-btn" onclick="copyRoomCode()">Copy Room Code</button>
+  </div>
+  <input type="text" id="roomInput" value="riyasabit" placeholder="Room code: riyasabit">
+  <button type="button" onclick="startJoin()">Join Room · riyasabit</button>
+  <p id="lobbyMsg" style="font-size:12px;color:#ffdd59;margin:6px 0 0"></p>
+  <p style="font-size:10px;color:#8391a7;margin:8px 0 0">Both players: use Create Room on one device and Join Room on the other. Shared code: riyasabit. Keep both pages open with internet.</p>
+</div>
+
+<div id="modal"><h2 id="modal-title"></h2><div id="modal-text"></div><button type="button" id="modal-btn"></button></div>
+<div id="story"><b id="story-title"></b><span id="story-text"></span></div>
+
+<div id="ui">
+  <div id="timer">Level 1 · 03:00</div>
+  <div id="level-hud">LEVEL 1 / 3 · FOREST ESCAPE</div>
+  <div id="fps-hud">FPS: --</div>
+  <div id="dist">Distance: 0 / 2700 m</div>
+  <div id="status">Use the buttons on the right to ride!</div>
+</div>
+
+<div id="top-chat-bar">
+  <input type="text" id="chat-input" placeholder="Say something..." maxlength="120">
+  <button type="button" id="mic-chat" onclick="toggleVoiceInput()" aria-label="Voice typing">🎙</button>
+  <button type="button" class="mini-btn" onclick="sendChatMessage()">Say</button>
+  <button type="button" id="sound-btn" class="mini-btn" onclick="toggleSound()">🔊</button>
+</div>
+<div id="chat-log" aria-live="polite"></div><div id="aim-reticle">＋</div>
+<button type="button" id="gyro-toggle" onclick="toggleGyro()">Tilt (Gyro): Off</button>
+<div id="mobile-controls">
+  <button type="button" id="btn-up" class="ctrl-btn" aria-label="Forward">▲</button>
+  <div class="dpad-middle">
+    <button type="button" id="btn-left" class="ctrl-btn" aria-label="Left">◀</button>
+    <button type="button" id="btn-down" class="ctrl-btn" aria-label="Backward">▼</button>
+    <button type="button" id="btn-right" class="ctrl-btn" aria-label="Right">▶</button>
+  </div>
+  <button type="button" id="btn-sprint" class="ctrl-btn" aria-label="Gallop" style="width:104px;height:42px;font-size:13px;border-radius:12px">⚡ GALLOP</button>
+  <button type="button" id="btn-jump" class="ctrl-btn" aria-label="Jump" style="width:78px;height:42px;font-size:13px;border-radius:12px">↗ JUMP</button>
+  <div class="dpad-middle"><button type="button" id="btn-aim" class="ctrl-btn" aria-label="Aim" style="width:74px;height:42px;font-size:12px;border-radius:12px">🎯 AIM</button><button type="button" id="btn-fire" class="ctrl-btn" aria-label="Fire" style="width:74px;height:42px;font-size:12px;border-radius:12px;background:rgba(190,35,35,.82)">🔫 FIRE</button></div>
+</div>
+<div id="tag-sabit" class="name-tag">Sabit</div>
+<div id="tag-riya" class="name-tag">Riya</div>
+<div id="canvas-container"></div>
+
+<script>
+/* ===================== GLOBALS ===================== */
+const LEN = 2700;
+const WORLD = { tiger:-115, elephant:-275, snake:-455, river:-735, fall:-930, finish:-LEN };
+let selectedChar = 'Sabit', peer, conn, isMultiplayer = false, isHost = false, started = false;
+let sabitGroup, riyaGroup, playerGroup, remoteGroup, scene, camera, renderer;
+let clock = new THREE.Clock(), gameTimer = 180, gameActive = false, isStopped = false;
+let currentLevel=1,jumpTime=0,jumpCooldown=0,levelTransitionLock=false,fpsFrames=0,fpsElapsed=0,lastNetState=0,speechRecognition=null,micListening=false;
+let gallopPhase = 0, speedMul = 1, onBridge = false, inWater = false, camSnap = true;
+const FIXED_ROOM_CODE = 'riyasabit';
+let roomCode = FIXED_ROOM_CODE, peerReady = false, connectionStarted = false, netSendTimer = 0;
+const BASE_SPEED = 19;
+const controls = { up:false, down:false, left:false, right:false, sprint:false, jump:false };
+let gyroEnabled = false, tiltX = 0, tiltY = 0;
+const remoteTarget = { x:0, y:0, z:0, ry:0, moving:false, jumping:false };
+let remotePrev = new THREE.Vector3();
+let obstacles = [], updaters = [], chaptersShown = {};
+let aimMode=false, tigerEnemy=null, elephantEnemy=null, shotCooldown=0;
+let sky, sunMesh, sunGlow, dirLight, hemiLight, cloudMat, clouds = [], fallTex, riverTex, mist, lanterns = [];
+const sunDir = new THREE.Vector3();
+const $ = id => document.getElementById(id);
+
+/* ===================== AUDIO ===================== */
+let AC = null, master, noiseBuf, amb = {}, soundEnabled = true;
+let stepTimer = 0, birdTimer = 3, neighTimer = 10, stepFlip = 0;
+
+function ensureAudio(){
+  if (!AC){
+    const C = window.AudioContext || window.webkitAudioContext;
+    if (!C) return null;
+    AC = new C();
+    master = AC.createGain(); master.gain.value = soundEnabled ? 0.9 : 0; master.connect(AC.destination);
+    noiseBuf = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    amb.wind  = loopNoise('lowpass', 380, 0.7, 0.05);
+    amb.river = loopNoise('bandpass', 700, 0.5, 0);
+    amb.fall  = loopNoise('bandpass', 1000, 0.35, 0);
+    amb.rumble= loopNoise('lowpass', 160, 0.7, 0);
+  }
+  if (AC.state === 'suspended') AC.resume().catch(()=>{});
+  return AC;
+}
+function loopNoise(type, f, q, g){
+  const s = AC.createBufferSource(); s.buffer = noiseBuf; s.loop = true;
+  const fl = AC.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q;
+  const gn = AC.createGain(); gn.gain.value = g;
+  s.connect(fl); fl.connect(gn); gn.connect(master); s.start(); return gn;
+}
+function ready(){ return soundEnabled && !!ensureAudio(); }
+function env(g, t, a, d, v){
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(v, t + a);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+}
+function tone(type, f0, f1, dur, vol, delay = 0, attack = 0.01, filt){
+  const t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  env(g, t, attack, dur, vol);
+  let n = o;
+  if (filt){ const f = AC.createBiquadFilter(); f.type = filt[0]; f.frequency.value = filt[1]; f.Q.value = filt[2] || 1; o.connect(f); n = f; }
+  n.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05);
+}
+function burst(type, f, q, dur, vol, delay = 0, attack = 0.01){
+  const t = AC.currentTime + delay, s = AC.createBufferSource(); s.buffer = noiseBuf;
+  const fl = AC.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q;
+  const g = AC.createGain(); env(g, t, attack, dur, vol);
+  s.connect(fl); fl.connect(g); g.connect(master); s.start(t, Math.random()); s.stop(t + dur + 0.05);
+}
+function sfxHoof(){ if(!ready())return; const v = stepFlip++ % 2 ? 0.55 : 0.8; burst('lowpass', 520, 1, 0.09, 0.9*v); tone('sine', 120, 42, 0.1, 0.7*v); burst('highpass', 2500, 0.8, 0.03, 0.12*v); }
+function sfxNeigh(vol = 1){
+  if(!ready())return;
+  const t = AC.currentTime, o = AC.createOscillator(), lfo = AC.createOscillator(), lg = AC.createGain(), g = AC.createGain();
+  o.type = 'sawtooth';
+  o.frequency.setValueAtTime(480, t); o.frequency.linearRampToValueAtTime(900, t + 0.2);
+  o.frequency.linearRampToValueAtTime(700, t + 0.45); o.frequency.exponentialRampToValueAtTime(300, t + 0.95);
+  lfo.frequency.value = 22; lg.gain.value = 40; lfo.connect(lg); lg.connect(o.frequency);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.9*vol, t + 0.08);
+  g.gain.setValueAtTime(0.8*vol, t + 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t + 1);
+  [[800,4],[1800,5]].forEach(([f,q]) => { const b = AC.createBiquadFilter(); b.type='bandpass'; b.frequency.value=f; b.Q.value=q; o.connect(b); b.connect(g); });
+  g.connect(master); o.start(t); lfo.start(t); o.stop(t + 1.05); lfo.stop(t + 1.05);
+  burst('highpass', 3000, 0.7, 0.5, 0.05*vol, 0.05);
+}
+function sfxRoar(){ if(!ready())return; tone('sawtooth',130,55,1.4,0.55,0,0.05,['lowpass',700,2]); tone('square',65,40,1.4,0.35,0,0.05,['lowpass',300]); burst('lowpass',900,1,1.3,0.6,0,0.05); }
+function sfxTrumpet(){ if(!ready())return; tone('sawtooth',300,850,0.35,0.5,0,0.04,['bandpass',1100,2]); tone('sawtooth',850,520,0.7,0.45,0.33,0.02,['bandpass',1100,2]); burst('bandpass',1500,1,0.9,0.12); }
+function sfxHiss(){ if(!ready())return; burst('highpass',4500,0.8,1.0,0.5,0,0.15); burst('bandpass',7000,2,0.8,0.15,0.1,0.1); }
+function sfxCreak(){ if(!ready())return; for(let i=0;i<4;i++){ tone('sawtooth',90+Math.random()*50,55,0.25,0.35,i*0.22,0.02,['bandpass',400,5]); burst('lowpass',300,1,0.18,0.3,i*0.22); } }
+function sfxSplash(){ if(!ready())return; burst('bandpass',1800,0.6,0.5,0.35,0,0.03); burst('lowpass',500,1,0.4,0.3); }
+function sfxBird(){ if(!ready())return; for(let i=0;i<3;i++) tone('sine',1900+Math.random()*500,2900+Math.random()*600,0.1,0.12,i*0.14,0.02); }
+function sfxWin(){ if(!ready())return; [523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>{ tone('triangle',f,f*1.002,0.6,0.3,i*0.16,0.02); tone('sine',f*2,f*2.002,0.5,0.1,i*0.16,0.02); }); }
+function setAmbient(dt){
+  if (!AC || !playerGroup) return;
+  const p = playerGroup.position, tc = AC.currentTime;
+  const dFall = Math.hypot(p.x - 26, p.z - WORLD.fall), dRiver = Math.abs(p.z - WORLD.river);
+  const fall = soundEnabled ? Math.pow(Math.max(0, 1 - dFall / 220), 2) * 0.55 : 0;
+  const river = soundEnabled ? Math.pow(Math.max(0, 1 - dRiver / 120), 2) * 0.22 : 0;
+  amb.fall.gain.setTargetAtTime(fall + 0.0001, tc, 0.2);
+  amb.rumble.gain.setTargetAtTime(fall * 0.9 + 0.0001, tc, 0.2);
+  amb.river.gain.setTargetAtTime(river + 0.0001, tc, 0.2);
+  amb.wind.gain.setTargetAtTime(soundEnabled ? 0.05 + 0.03 * Math.sin(clock.elapsedTime * 0.3) : 0.0001, tc, 0.5);
+}
+function toggleSound(){
+  soundEnabled = !soundEnabled;
+  const b = $('sound-btn'); b.innerText = soundEnabled ? '🔊' : '🔇'; b.classList.toggle('muted', !soundEnabled);
+  ensureAudio();
+  if (AC) master.gain.setTargetAtTime(soundEnabled ? 0.9 : 0, AC.currentTime, 0.05);
+  if (!soundEnabled && 'speechSynthesis' in window) speechSynthesis.cancel();
+}
+function vibrate(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
+
+/* ===================== VOICE CHAT ===================== */
+function speakAsOppositeCharacter(text, sender){
+  if (!soundEnabled || !text || !('speechSynthesis' in window)) return;
+  const oppMale = sender === 'Riya', u = new SpeechSynthesisUtterance(text), voices = speechSynthesis.getVoices();
+  if (voices.length){
+    const hints = oppMale ? ['male','man','david','daniel','mark','google uk english male'] : ['female','woman','zira','samantha','victoria','google uk english female','siri'];
+    u.voice = voices.find(v => hints.some(h => v.name.toLowerCase().includes(h))) || voices[0];
+  }
+  u.pitch = oppMale ? 0.78 : 1.32; u.rate = 0.98;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+
+function toggleVoiceInput(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition,btn=$('mic-chat');
+ if(!SR){setStatus('Voice typing needs a supported browser (Chrome works best). You can type instead.');return;}
+ if(micListening&&speechRecognition){speechRecognition.stop();return;}
+ try{speechRecognition=new SR();speechRecognition.continuous=false;speechRecognition.interimResults=true;speechRecognition.lang='bn-BD';
+ speechRecognition.onstart=()=>{micListening=true;btn.textContent='🔴';setStatus('Listening… speak now.');};
+ speechRecognition.onresult=e=>{let t='';for(let i=e.resultIndex;i<e.results.length;i++)t+=e.results[i][0].transcript;$('chat-input').value=t.trim();};
+ speechRecognition.onerror=e=>setStatus('Voice input: '+e.error+'. You can type instead.');
+ speechRecognition.onend=()=>{micListening=false;btn.textContent='🎙';};speechRecognition.start();
+ }catch(e){setStatus('Could not start microphone. Check browser permission.');}
+}
+
+function addChatLine(sender, text){
+  const log=$('chat-log'); if(!log)return;
+  log.style.display='block';
+  const line=document.createElement('div');line.className='line';
+  const who=document.createElement('span');who.className='who';who.textContent=sender+': ';
+  const body=document.createElement('span');body.textContent=String(text).slice(0,120);
+  line.append(who,body);log.appendChild(line);
+  while(log.children.length>7)log.removeChild(log.firstChild);
+  log.scrollTop=log.scrollHeight;
+}
+function sendChatMessage(){
+  const input = $('chat-input'), msg = input.value.trim();
+  if (!msg) return;
+  ensureAudio(); addChatLine(selectedChar,msg);
+  speakAsOppositeCharacter(msg, selectedChar);
+  if (conn && conn.open) conn.send({ type:'chat', text:msg, sender:selectedChar });
+  else setStatus('Chat is available after joining room riyasabit.');
+  input.value = '';
+}
+function setStatus(t){ $('status').innerText = t; }
+
+/* ===================== PISTOL / DEFENCE ===================== */
+function toggleAim(){
+  aimMode=!aimMode;
+  $('aim-reticle').style.display=aimMode?'block':'none';
+  $('btn-aim').classList.toggle('pressed',aimMode);
+  setStatus(aimMode?'Aiming: face the tiger or elephant, then press FIRE.':'Aim mode off.');
+}
+function makeShotEffect(from,to){
+  if(!scene)return;
+  const geo=new THREE.BufferGeometry().setFromPoints([from.clone(),to.clone()]);
+  const beam=new THREE.Line(geo,new THREE.LineBasicMaterial({color:0xffdf7a,transparent:true,opacity:.95}));
+  scene.add(beam);setTimeout(()=>{scene.remove(beam);geo.dispose();beam.material.dispose();},140);
+  const flash=new THREE.PointLight(0xffb347,2.2,8);flash.position.copy(from);scene.add(flash);
+  setTimeout(()=>scene.remove(flash),90);
+}
+function resolveEnemyShot(targetId, shooter){
+  const enemy=targetId==='tiger'?tigerEnemy:targetId==='elephant'?elephantEnemy:null;
+  if(!enemy||!enemy.visible)return false;
+  enemy.visible=false;
+  if(targetId==='tiger')setStatus('Direct hit! The tiger is down. Both riders are safe.');
+  else setStatus('Direct hit! The elephant is down. Both riders are safe.');
+  if(conn&&conn.open&&isHost)conn.send({type:'enemy-down',target:targetId,shooter});
+  sfxWin();vibrate([70,50,70]);
+  return true;
+}
+function fireWeapon(){
+  if(!gameActive||!playerGroup||shotCooldown>0)return;
+  if(!aimMode)toggleAim();
+  shotCooldown=.55;
+  const origin=playerGroup.position.clone();origin.y+=2.2;
+  const forward=new THREE.Vector3(-Math.sin(playerGroup.rotation.y),0,-Math.cos(playerGroup.rotation.y)).normalize();
+  const hit=[['tiger',tigerEnemy],['elephant',elephantEnemy]]
+    .filter(([id,obj])=>obj&&obj.visible)
+    .map(([id,obj])=>({id,obj,delta:obj.position.clone().add(new THREE.Vector3(0,1.4,0)).sub(origin)}))
+    .map(v=>({...v,distance:v.delta.length(),dot:v.delta.clone().normalize().dot(forward)}))
+    .filter(v=>v.distance<95&&v.dot>0.82)
+    .sort((a,b)=>a.distance-b.distance)[0];
+  const end=hit?hit.obj.position.clone().add(new THREE.Vector3(0,1.5,0)):origin.clone().addScaledVector(forward,65);
+  makeShotEffect(origin,end);
+  if(!hit){setStatus('Shot missed. Turn toward the animal, aim and fire again.');return;}
+  if(isMultiplayer&&!isHost){
+    if(conn&&conn.open)conn.send({type:'shoot',target:hit.id,shooter:selectedChar});
+    setStatus('Shot fired! Waiting for room confirmation…');
+  }else resolveEnemyShot(hit.id,selectedChar);
+}
+/* ===================== STORY ===================== */
+const CHAPTERS = [
+{z:-12,t:'LEVEL 1 · Forest Escape',s:'A tiger hunts nearby, an angry elephant guards the path, and a cobra waits ahead. Beyond them, a damaged wooden bridge crosses a roaring river. Jump over the missing planks and ride together!'},
+{z:-910,t:'LEVEL 2 · Mountain Rush',s:'The trail climbs into the mountains. Loose rocks tumble down the slope, the wind grows stronger and the waterfall thunders below. Keep your horse balanced and use careful jumps.'},
+{z:-1810,t:'LEVEL 3 · The Last Promise',s:'The sunset paints the valley gold. The pavilion lights are close now. Sabit has one final surprise waiting for Riya.'}
+];
+let storyTimer;
+function showStory(title, text, ms = 7000){
+  $('story-title').innerText = title; $('story-text').innerText = text;
+  $('story').style.opacity = 1; clearTimeout(storyTimer);
+  storyTimer = setTimeout(() => $('story').style.opacity = 0, ms);
+}
+function checkChapters(){
+  const z = playerGroup.position.z;
+  CHAPTERS.forEach((c, i) => { if (z < c.z && !chaptersShown[i]){ chaptersShown[i] = true; showStory(c.t, c.s); } });
+}
+function showModal(title, html, btnText, cb){
+  $('modal-title').innerText = title; $('modal-text').innerHTML = html;
+  const b = $('modal-btn'); b.innerText = btnText; b.onclick = () => { $('modal').style.display = 'none'; cb(); };
+  $('modal').style.display = 'block';
+}
+
+/* ===================== LOBBY / NETWORK ===================== */
+function selectCharacter(c){
+  selectedChar = c;
+  $('btn-sabit').classList.toggle('active', c === 'Sabit');
+  $('btn-riya').classList.toggle('active', c === 'Riya');
+}
+function setLobbyMessage(message, isError = false){
+  const el = $('lobbyMsg');
+  el.innerText = message;
+  el.style.color = isError ? '#ff7675' : '#ffdd59';
+}
+function setNetworkButtons(disabled){
+  document.querySelectorAll('#lobby button').forEach(b => {
+    if (b.id !== 'copyBtn') b.disabled = disabled;
+  });
+}
+function cleanupPeer(){
+  try { if (conn) conn.close(); } catch(e) {}
+  try { if (peer && !peer.destroyed) peer.destroy(); } catch(e) {}
+  conn = null; peer = null; peerReady = false; connectionStarted = false;
+}
+function startSinglePlayer(){
+  if (started) return;
+  cleanupPeer(); ensureAudio();
+  isMultiplayer = false; isHost = false;
+  beginWorld();
+}
+function startHost(){
+  if (started || peer) return;
+  ensureAudio(); isMultiplayer = true; isHost = true;
+  setNetworkButtons(true);
+  setLobbyMessage('Connecting to the multiplayer service…');
+  try {
+    peer = new Peer(FIXED_ROOM_CODE, {
+      debug: 2,
+      config: { iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' }
+      ]}
+    });
+  } catch(err) {
+    setNetworkButtons(false);
+    setLobbyMessage('Could not start multiplayer. Please refresh and try again.', true);
+    return;
+  }
+  peer.on('open', id => {
+    roomCode = FIXED_ROOM_CODE;
+    $('roomCodeDisplay').innerText = 'SHARED ROOM CODE  ·  ' + FIXED_ROOM_CODE;
+    $('codeRow').style.display = 'block';
+    $('copyBtn').innerText = 'Copy Room Code';
+    setLobbyMessage('Room created. Share the code and wait for your partner…');
+    setNetworkButtons(false);
+  });
+  peer.on('connection', incoming => {
+    if (conn && conn.open) { incoming.close(); return; }
+    conn = incoming;
+    setupConnection();
+    setLobbyMessage('Partner found. Connecting…');
+  });
+  peer.on('disconnected', () => {
+    setLobbyMessage('Multiplayer server disconnected. Reconnecting…', true);
+    if (peer && !peer.destroyed) peer.reconnect();
+  });
+  peer.on('error', e => {
+    setNetworkButtons(false);
+    const messages = {
+      'unavailable-id':'Room riyasabit is already active. Join the existing room, or close the other host first.',
+      'peer-unavailable':'Room not found. Check the code and try again.',
+      'network':'Network problem. Check your internet connection.',
+      'server-error':'Multiplayer server error. Please try again.'
+    };
+    setLobbyMessage(messages[e.type] || ('Connection error: ' + e.type), true);
+    if(!started){try{if(peer&&!peer.destroyed)peer.destroy();}catch(_){}peer=null;conn=null;connectionStarted=false;}
+  });
+}
+function startJoin(){
+  if (started || peer) return;
+  ensureAudio();
+  const typed = $('roomInput').value.trim().toLowerCase();
+  if (typed && typed !== FIXED_ROOM_CODE) { setLobbyMessage('Use the shared room code: riyasabit', true); $('roomInput').value=FIXED_ROOM_CODE; $('roomInput').focus(); return; }
+  const id = FIXED_ROOM_CODE; $('roomInput').value=FIXED_ROOM_CODE;
+  isMultiplayer = true; isHost = false;
+  setNetworkButtons(true);
+  setLobbyMessage('Connecting to your partner…');
+  try { peer = new Peer(undefined, { debug: 2, config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]} }); }
+  catch(err) {
+    setNetworkButtons(false);
+    setLobbyMessage('Could not start multiplayer. Please refresh and try again.', true);
+    return;
+  }
+  peer.on('open', () => {
+    conn = peer.connect(id, { reliable:true });
+    setupConnection();
+    setLobbyMessage('Room found. Waiting for the host…');
+  });
+  peer.on('disconnected', () => {
+    setLobbyMessage('Multiplayer server disconnected. Reconnecting…', true);
+    if (peer && !peer.destroyed) peer.reconnect();
+  });
+  peer.on('error', e => {
+    setNetworkButtons(false);
+    const messages = {
+      'peer-unavailable':'Room not found. Check the code and ask your partner to recreate it.',
+      'network':'Network problem. Check your internet connection.',
+      'server-error':'Multiplayer server error. Please try again.'
+    };
+    setLobbyMessage(messages[e.type] || ('Connection error: ' + e.type), true);
+    if(!started){try{if(peer&&!peer.destroyed)peer.destroy();}catch(_){}peer=null;conn=null;connectionStarted=false;}
+  });
+}
+async function copyRoomCode(){
+  if (!roomCode) { setLobbyMessage('Create a room first.', true); return; }
+  const b = $('copyBtn');
+  const success = () => {
+    b.innerText = 'Copied ✓';
+    setLobbyMessage('Room code copied. Send it to your partner.');
+    setTimeout(() => { if (b) b.innerText = 'Copy Room Code'; }, 1800);
+  };
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(roomCode);
+      success(); return;
+    }
+  } catch(e) {}
+  const ta = document.createElement('textarea');
+  ta.value = roomCode; ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '0';
+  document.body.appendChild(ta);
+  ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length);
+  let copied = false;
+  try { copied = document.execCommand('copy'); } catch(e) {}
+  ta.remove();
+  if (copied) success();
+  else {
+    $('roomInput').value = roomCode;
+    $('roomInput').focus(); $('roomInput').select();
+    setLobbyMessage('Automatic copy was blocked. The code is selected—copy it manually.');
+  }
+}
+function setupConnection(){
+  if (!conn || connectionStarted) return;
+  connectionStarted = true;
+  conn.on('open', () => {
+    if (isHost) conn.send({ type:'hello', char:selectedChar, room:FIXED_ROOM_CODE });
+    setLobbyMessage(isHost ? 'Partner connected to riyasabit. Starting together…' : 'Connected to riyasabit. Waiting for host…');
+    setNetworkButtons(false);
+  });
+  conn.on('data', data => {
+    if (!data || typeof data !== 'object') return;
+    if (data.type === 'hello' && !started && !isHost){
+      selectedChar = data.char === 'Sabit' ? 'Riya' : 'Sabit';
+      conn.send({ type:'ready' });
+      beginWorld();
+    }
+    if(data.type==='ready'&&!started&&isHost){conn.send({type:'world',level:1,time:180});beginWorld();}
+    if (data.type === 'move' && remoteGroup){
+      remoteTarget.x = Number(data.x) || 0;
+      remoteTarget.y = Number(data.y) || 0;
+      remoteTarget.z = Number(data.z) || 0;
+      remoteTarget.ry = Number(data.ry) || 0;
+      remoteTarget.moving=!!data.moving;remoteTarget.jumping=!!data.jumping;if(!isHost&&typeof data.level==='number')currentLevel=Math.max(1,Math.min(3,data.level));
+    }
+    if (data.type === 'chat' && data.text){
+      const safeText = String(data.text).slice(0,120);
+      addChatLine(data.sender==='Riya'?'Riya':'Sabit',safeText);
+      setStatus(`${data.sender==='Riya'?'Riya':'Sabit'}: "${safeText}"`);
+      speakAsOppositeCharacter(safeText, data.sender);
+    }
+    if(data.type==='level'&&!isHost){currentLevel=Math.max(1,Math.min(3,Number(data.level)||1));gameTimer=180;}
+    if(data.type==='world'&&!isHost&&gameActive){if(typeof data.level==='number')currentLevel=Math.max(1,Math.min(3,data.level));if(typeof data.time==='number')gameTimer=data.time;}
+    if(data.type==='hazard'&&!isHost&&typeof window.applyNetworkHazard==='function')window.applyNetworkHazard(data.id);
+    if(data.type==='shoot'&&isHost)resolveEnemyShot(data.target,data.shooter);
+    if(data.type==='enemy-down'&&!isHost)resolveEnemyShot(data.target,data.shooter);
+    if(data.type==='bridge-fail'&&gameActive){setStatus(`${data.actor==='Sabit'?'Sabit':'Riya'} missed a bridge plank! Jump over the gaps.`);}
+    if(data.type==='fail'&&!isHost&&gameActive){gameActive=false;showModal(data.title||'Adventure failed',data.message||'<p>The adventure ended. Try again together.</p>','Restart Adventure',()=>location.reload());}
+    if(data.type==='win'&&gameActive)finishGame(true);
+  });
+  conn.on('close', () => {
+    if (!started) {
+      setNetworkButtons(false);
+      setLobbyMessage('Partner disconnected. Check the room code and try again.', true);
+      connectionStarted = false;
+    } else setStatus('Your partner disconnected.');
+  });
+  conn.on('error', () => {
+    if (!started) {
+      setNetworkButtons(false);
+      setLobbyMessage('Could not connect to that room. Check the code and internet.', true);
+    } else setStatus('Connection interrupted.');
+  });
+}
+
+function beginWorld(){
+  if (started) return;
+  started = true;
+  $('lobby').style.display = 'none'; $('canvas-container').style.display = 'block';
+  ['top-chat-bar'].forEach(i => $(i).style.display = 'flex'); $('chat-log').style.display='block';
+  $('mobile-controls').style.display = 'flex'; $('gyro-toggle').style.display = 'block';
+  $('tag-sabit').style.display = 'block'; $('tag-riya').style.display = 'block';
+  bindControls(); init3D(); animate();
+  showModal('Prologue · Moonlight Valley',
+    `<p>It is golden hour in Moonlight Valley. <b>Sabit</b> has planned the most special evening of <b>Riya's</b> life — a candlelit dinner at the Lakeview Pavilion, far across the wild valley.</p>
+     <p>There are no roads, only a long trail, two loyal horses, and each other. Tigers, elephants, snakes, a broken bridge and a thundering waterfall stand between them and the lanterns.</p>
+     <p style="color:#ffdd59">Reach the pavilion together before the timer ends. <br>Touch arrows to steer · Hold ▲ to ride · Shift to gallop · E to aim · F to fire</p>`,
+    'Begin the Ride', () => { gameActive = true; ensureAudio(); });
+}
+
+/* ===================== CONTROLS ===================== */
+function bindControls(){
+  [['btn-up','up'],['btn-down','down'],['btn-left','left'],['btn-right','right'],['btn-sprint','sprint'],['btn-jump','jump']].forEach(([id, key]) => {
+    const b = $(id);
+    const press = e => { e.preventDefault(); ensureAudio(); controls[key] = true; b.classList.add('pressed'); };
+    const rel = e => { e.preventDefault(); controls[key] = false; b.classList.remove('pressed'); };
+    b.addEventListener('pointerdown', press); b.addEventListener('pointerup', rel);
+    b.addEventListener('pointerleave', rel); b.addEventListener('pointercancel', rel);
+    b.addEventListener('contextmenu', e => e.preventDefault());
+  });
+  $('btn-aim').addEventListener('click',toggleAim); $('btn-fire').addEventListener('click',fireWeapon);
+  const ci = $('chat-input');
+  ci.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); sendChatMessage(); } });
+  const setKey = (e, v) => {
+    if (document.activeElement === ci) return;
+    const k = e.key.toLowerCase();
+    if (k === 'arrowup' || k === 'w') controls.up = v;
+    if (k === 'arrowdown' || k === 's') controls.down = v;
+    if (k === 'arrowleft' || k === 'a') controls.left = v;
+    if (k === 'arrowright' || k === 'd') controls.right = v;
+    if(k==='shift')controls.sprint=v;if(k===' '||k==='spacebar')controls.jump=v;if(k==='f'&&v)fireWeapon();if(k==='e'&&v)toggleAim();
+  };
+  window.addEventListener('keydown', e => setKey(e, true));
+  window.addEventListener('keyup', e => setKey(e, false));
+  window.addEventListener('blur', () => { Object.keys(controls).forEach(k => controls[k] = false); document.querySelectorAll('.ctrl-btn').forEach(b => b.classList.remove('pressed')); if(micListening&&speechRecognition) speechRecognition.stop(); });
+}
+function toggleGyro(){
+  ensureAudio();
+  const b = $('gyro-toggle');
+  if (gyroEnabled){ gyroEnabled = false; tiltX = tiltY = 0; b.innerText = 'Tilt (Gyro): Off'; return; }
+  const on = () => { window.addEventListener('deviceorientation', onTilt, true); gyroEnabled = true; b.innerText = 'Tilt (Gyro): On'; };
+  if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function'){
+    DeviceOrientationEvent.requestPermission().then(r => r === 'granted' ? on() : b.innerText = 'Tilt: permission denied').catch(() => b.innerText = 'Tilt: not allowed');
+  } else if ('DeviceOrientationEvent' in window) on(); else b.innerText = 'Tilt: unsupported';
+}
+function onTilt(e){
+  if (!gyroEnabled) return;
+  tiltX = Math.max(-1, Math.min(1, (e.gamma || 0) / 25));
+  tiltY = Math.max(-1, Math.min(1, ((e.beta || 45) - 45) / 25));
+}
+
+/* ===================== MESH HELPERS ===================== */
+const M = (c, r = .7, m = .05, o) => new THREE.MeshStandardMaterial(Object.assign({ color:c, roughness:r, metalness:m }, o || {}));
+const BG = (w,h,d) => new THREE.BoxGeometry(w,h,d), SG = (r,s=16) => new THREE.SphereGeometry(r,s,s), CG = (a,b,h,s=10) => new THREE.CylinderGeometry(a,b,h,s);
+const rnd = (a,b) => a + Math.random() * (b - a);
+function mesh(geo, mat, x, y, z, parent, shadow = true){
+  const m = new THREE.Mesh(geo, mat); m.position.set(x,y,z); m.castShadow = shadow; m.receiveShadow = true;
+  if (parent) parent.add(m); return m;
+}
+function canvasTex(w, h, draw){ const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; }
+
+/* ===================== CHARACTERS (unchanged design) ===================== */
+function createRiderCharacter(isMale){
+  const rider = new THREE.Group();
+  const skinMat = new THREE.MeshStandardMaterial({ color:0xf0be8c, roughness:.55, metalness:.02 });
+  const shirtMat = new THREE.MeshStandardMaterial({ color:isMale?0x1b4f72:0xc0392b, roughness:.65, metalness:.05 });
+  const pantsMat = new THREE.MeshStandardMaterial({ color:isMale?0x2c3e50:0x34495e, roughness:.75, metalness:.05 });
+  const hairMat = new THREE.MeshStandardMaterial({ color:isMale?0x1c140d:0x2b1810, roughness:.6, metalness:.05 });
+  mesh(BG(.56,.82,.38), shirtMat, 0,2.12,.05, rider);
+  mesh(SG(.25,18), skinMat, 0,2.78,.05, rider);
+  const hair = mesh(SG(.265,18), hairMat, 0,2.83,.08, rider); hair.scale.set(1.02,.95,1.05);
+  if (!isMale) mesh(BG(.36,.55,.16), hairMat, 0,2.52,.25, rider);
+  const armGeo = BG(.14,.52,.14);
+  mesh(armGeo, shirtMat, -.35,2.02,-.12, rider).rotation.x = -.55;
+  mesh(armGeo, shirtMat,  .35,2.02,-.12, rider).rotation.x = -.55;
+  const pistol = new THREE.Group();
+  const gunMetal = M(0x252a32,.32,.78), gunGrip = M(0x3b2418,.82,.05);
+  mesh(BG(.12,.12,.46),gunMetal,0,0,-.18,pistol);
+  mesh(BG(.105,.28,.13),gunGrip,0,-.16,.02,pistol);
+  mesh(BG(.08,.055,.07),M(0x090b0e,.3,.5),0,.07,-.39,pistol);
+  pistol.position.set(.48,2.13,-.36); pistol.rotation.x=-.18; rider.add(pistol);
+  const legGeo = BG(.16,.55,.18);
+  mesh(legGeo, pantsMat, -.44,1.48,.06, rider); mesh(legGeo, pantsMat, .44,1.48,.06, rider);
+  return rider;
+}
+function createHorseAndRider(horseHex, isMale, name){
+  const group = new THREE.Group();
+  const horseMat = new THREE.MeshStandardMaterial({ color:horseHex, roughness:.42, metalness:.08 });
+  const maneMat = new THREE.MeshStandardMaterial({ color:isMale?0x090909:0xd8dce3, roughness:.75, metalness:.05 });
+  const saddleMat = new THREE.MeshStandardMaterial({ color:0x5c2c16, roughness:.6, metalness:.1 });
+  mesh(BG(.86,.92,2.05), horseMat, 0,1.28,0, group);
+  mesh(BG(.9,.18,.72), saddleMat, 0,1.76,.05, group);
+  mesh(BG(.46,.78,.58), horseMat, 0,1.78,-.92, group).rotation.x = .45;
+  mesh(BG(.42,.44,.82), horseMat, 0,2.12,-1.35, group).rotation.x = .25;
+  mesh(BG(.14,.65,.5), maneMat, 0,1.92,-.82, group, false).rotation.x = .45;
+  mesh(BG(.16,.85,.16), maneMat, 0,1.15,1.12, group).rotation.x = .25;
+  const legGeo = BG(.2,.92,.22), legs = {};
+  [['fl',-.3,-.75],['fr',.3,-.75],['bl',-.3,.75],['br',.3,.75]].forEach(([n,x,z]) => {
+    const p = new THREE.Group(); p.position.set(x,.88,z);
+    mesh(legGeo, horseMat, 0,-.44,0, p); group.add(p); legs[n] = p;
+  });
+  const rider = createRiderCharacter(isMale); group.add(rider);
+  group.userData = { name, legs, rider, animTime:0 };
+  return group;
+}
+function animateHorseAndRider(g, t){
+  if (!g || !g.userData.legs) return;
+  const { fl, fr, bl, br } = g.userData.legs, s = Math.sin(t) * .45;
+  fl.rotation.x = s; br.rotation.x = s; fr.rotation.x = -s; bl.rotation.x = -s;
+  if (g.userData.rider) g.userData.rider.position.y = Math.abs(Math.sin(t)) * .06;
+}
+
+/* ===================== WILD ANIMALS ===================== */
+function makeTiger(){
+  const g = new THREE.Group(), o = M(0xd9731a,.8), k = M(0x101010,.9), w = M(0xf3ede2,.8);
+  const eye = M(0xffe14a,.3,0,{ emissive:0xffc400, emissiveIntensity:.8 });
+  mesh(BG(1.1,1.0,2.4), o, 0,1.35,0, g);
+  for (let i = 0; i < 7; i++){
+    mesh(BG(1.14,.1,.16), k, 0,1.4+.07*(i%2),-1+i*.33, g);
+    mesh(BG(.1,.55,.16), k, -.55,1.25,-1+i*.33, g); mesh(BG(.1,.55,.16), k, .55,1.25,-1+i*.33, g);
+  }
+  const head = new THREE.Group(); head.position.set(0,1.75,-1.45); g.add(head);
+  mesh(BG(.85,.75,.8), o, 0,0,0, head); mesh(BG(.5,.32,.3), w, 0,-.18,-.5, head); mesh(BG(.14,.1,.1), k, 0,-.02,-.66, head);
+  mesh(BG(.4,.06,.05), k, 0,-.34,-.6, head);
+  [-.24,.24].forEach(x => { mesh(BG(.18,.12,.05), eye, x,.14,-.41, head); mesh(CG(.14,.2,.2,6), o, x*1.4,.45,.1, head); });
+  const legs = [[-.35,-.9],[.35,-.9],[-.35,.9],[.35,.9]].map(([x,z]) => { const p = new THREE.Group(); p.position.set(x,.95,z); g.add(p); mesh(BG(.26,.95,.28), o, 0,-.47,0, p); return p; });
+  const tail = new THREE.Group(); tail.position.set(0,1.6,1.2); g.add(tail); mesh(BG(.14,.14,1.3), o, 0,.2,.6, tail); mesh(BG(.16,.16,.2), k, 0,.2,1.25, tail);
+  g.scale.setScalar(1.3); g.rotation.y = Math.PI;
+  g.userData.update = (t, run) => {
+    tail.rotation.y = Math.sin(t*3)*.5; head.rotation.y = Math.sin(t*1.2)*.25; head.rotation.x = run ? 0 : Math.sin(t*2)*.05;
+    legs.forEach((l,i) => l.rotation.x = run ? Math.sin(t*14 + (i%2?Math.PI:0))*.7 : 0);
+  };
+  return g;
+}
+function makeElephant(){
+  const g = new THREE.Group(), s = M(0x7a808a,.95,0,{ flatShading:false }), d = M(0x676d77,.95), iv = M(0xf2ead2,.5), k = M(0x111111,.4);
+  const body = mesh(SG(1,24), s, 0,3,0, g); body.scale.set(1.7,1.55,2.4);
+  const head = new THREE.Group(); head.position.set(0,3.4,-2.5); g.add(head);
+  mesh(SG(1.05,20), s, 0,0,0, head);
+  [-1,1].forEach(x => {
+    const ear = mesh(SG(1,14), d, x*1.1,.1,.35, head); ear.scale.set(.12,1.15,.95); ear.rotation.y = x*.4;
+    mesh(SG(.09,8), k, x*.55,.35,-.8, head);
+    const tusk = mesh(new THREE.ConeGeometry(.14,1.7,8), iv, x*.55,-.75,-.95, head); tusk.rotation.x = -1.1;
+  });
+  const trunk = []; let parent = head, py = -.4, pz = -.9;
+  for (let i = 0; i < 5; i++){
+    const seg = new THREE.Group(); seg.position.set(0, py, pz); parent.add(seg);
+    mesh(CG(.38-i*.04,.44-i*.04,.75,10), s, 0,-.37,0, seg); trunk.push(seg); parent = seg; py = -.74; pz = 0;
+  }
+  const legs = [[-.9,-1.4],[.9,-1.4],[-.9,1.4],[.9,1.4]].map(([x,z]) => { const p = new THREE.Group(); p.position.set(x,2,z); g.add(p); mesh(CG(.5,.55,2,10), d, 0,-1,0, p); return p; });
+  const tail = new THREE.Group(); tail.position.set(0,3.4,2.3); g.add(tail); mesh(CG(.05,.08,1.3,6), d, 0,-.6,0, tail);
+  g.rotation.y = Math.PI; g.scale.setScalar(1.1);
+  g.userData.update = t => {
+    trunk.forEach((sg,i) => { sg.rotation.x = .25 + Math.sin(t*1.3 + i*.5)*.2; });
+    head.rotation.y = Math.sin(t*.7)*.15; tail.rotation.z = Math.sin(t*2)*.4;
+    legs.forEach((l,i) => l.rotation.x = Math.sin(t*.9 + i)*.04);
+    g.position.y = 0;
+  };
+  return g;
+}
+function makeSnake(){
+  const g = new THREE.Group(), N = 30, scale = M(0x2f9e44,.35,.15), belly = M(0xcfc27a,.5), dark = M(0x16491f,.4);
+  const segs = [];
+  for (let i = 0; i < N; i++){ const r = .26 - (i/N)*.1; segs.push(mesh(SG(r<.12?.12:r,10), i%3 ? scale : dark, 0,0,0, g)); }
+  const head = mesh(SG(.28,12), scale, 0,0,0, g); head.scale.set(1,.7,1.3);
+  const hood = mesh(SG(.5,12), scale, 0,0,0, g); hood.scale.set(1.1,1.0,.12);
+  const eyeM = M(0xff2a2a,.2,0,{ emissive:0xff0000, emissiveIntensity:.8 });
+  const e1 = mesh(SG(.05,6), eyeM, 0,0,0, g), e2 = mesh(SG(.05,6), eyeM, 0,0,0, g);
+  const tongue = mesh(BG(.03,.02,.3), M(0xdd2244), 0,0,0, g, false);
+  g.userData.update = t => {
+    for (let i = 0; i < N; i++){
+      const f = i/N, rise = Math.max(0, (i - (N-9))/9);
+      segs[i].position.set((i-N*.5)*.28, .18 + rise*rise*1.1, Math.sin(t*2.4 + i*.55)*.55*(1-rise*.8));
+    }
+    const hp = segs[N-1].position;
+    head.position.set(hp.x+.05, hp.y+.1, hp.z - .15 + Math.sin(t*1.6)*.1); hood.position.set(hp.x, hp.y-.15, hp.z - .05);
+    e1.position.set(head.position.x-.12, head.position.y+.1, head.position.z-.25); e2.position.set(head.position.x+.12, head.position.y+.1, head.position.z-.25);
+    tongue.position.set(head.position.x, head.position.y-.05, head.position.z-.5 - Math.abs(Math.sin(t*9))*.12);
+    g.position.y = 0;
+  };
+  return g;
+}
+
+/* ===================== WORLD PIECES ===================== */
+function buildBridgeAndRiver(z){
+  riverTex = canvasTex(256,256,(c,w,h) => {
+    c.fillStyle = '#1f78c1'; c.fillRect(0,0,w,h);
+    for (let i = 0; i < 160; i++){ c.strokeStyle = `rgba(255,255,255,${rnd(.08,.3)})`; c.lineWidth = rnd(1,3); const x = rnd(0,w), y = rnd(0,h); c.beginPath(); c.moveTo(x,y); c.quadraticCurveTo(x+14,y+rnd(-5,5),x+30,y); c.stroke(); }
+  });
+  riverTex.repeat.set(60, 4);
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(500, 18), new THREE.MeshStandardMaterial({ map:riverTex, roughness:.15, metalness:.45, transparent:true, opacity:.93 }));
+  water.rotation.x = -Math.PI/2; water.position.set(0,.06,z); water.receiveShadow = true; scene.add(water);
+  const bankM = M(0x5b4630,1);
+  [-1,1].forEach(s => { const b = mesh(BG(500,.35,2.5), bankM, 0,.1,z + s*10, scene, false); });
+  const wood = M(0x7e4a27,.9), dark = M(0x4a2c15,.95);
+  const bridge = new THREE.Group(); bridge.position.set(0,0,z); scene.add(bridge);
+  for (let i = 0; i < 22; i++){
+    if (i === 7 || i === 15) continue;
+    const p = mesh(BG(6.4,.16,.72), i%3 ? wood : dark, 0,.62,-9.2+i*.84, bridge);
+    p.rotation.z = rnd(-.04,.04); p.rotation.x = rnd(-.03,.03); p.position.y += rnd(-.03,.03);
+  }
+  [-1,1].forEach(s => {
+    mesh(BG(.2,.2,19), dark, s*3.2,.6-.1,0, bridge); mesh(BG(.12,.12,19), wood, s*3.2,1.5,0, bridge);
+    for (let i = 0; i < 8; i++) mesh(BG(.18,1.0,.18), dark, s*3.2,1.0,-9+i*2.6, bridge);
+    for (let i = 0; i < 6; i++){ const rope = mesh(CG(.03,.03,2.8,5), M(0xc2a878,1), s*3.2,1.1+Math.sin(i)*.04,-8+i*3.2, bridge); rope.rotation.x = Math.PI/2; }
+  });
+  for (let i = 0; i < 4; i++) [-1,1].forEach(s => mesh(CG(.18,.22,1.2,6), dark, s*3,-.3,-7.5+i*5, bridge));
+  updaters.push((dt) => { riverTex.offset.x += dt*.05; bridge.rotation.z = Math.sin(clock.elapsedTime*1.1)*.004; });
+}
+function buildWaterfall(z){
+  const g = new THREE.Group(); g.position.set(0,0,z); scene.add(g);
+  const rock = M(0x6b6258,.95,0,{ flatShading:true });
+  for (let i = 0; i < 46; i++){
+    const s = rnd(6,14), m = mesh(new THREE.DodecahedronGeometry(s,0), rock, rnd(42,74), rnd(0,28), rnd(-30,30), g);
+    m.scale.y = rnd(1.2,2.4); m.rotation.set(rnd(0,3),rnd(0,3),rnd(0,3));
+  }
+  mesh(BG(30,40,70), rock, 62,20,0, g);
+  fallTex = canvasTex(128,512,(c,w,h) => {
+    c.fillStyle = 'rgba(190,225,255,.55)'; c.fillRect(0,0,w,h);
+    for (let i = 0; i < 90; i++){ c.fillStyle = `rgba(255,255,255,${rnd(.2,.8)})`; c.fillRect(rnd(0,w), rnd(0,h), rnd(1,4), rnd(30,140)); }
+  });
+  fallTex.repeat.set(1,2);
+  const sheet = new THREE.Mesh(new THREE.PlaneGeometry(14,36), new THREE.MeshBasicMaterial({ map:fallTex, transparent:true, opacity:.9, side:THREE.DoubleSide, depthWrite:false, fog:true }));
+  sheet.position.set(26,18,0); sheet.rotation.y = -Math.PI/2; g.add(sheet);
+  const pond = new THREE.Mesh(new THREE.CircleGeometry(17,40), new THREE.MeshStandardMaterial({ map:riverTex || null, color:0x2a86d0, roughness:.12, metalness:.5 }));
+  pond.rotation.x = -Math.PI/2; pond.position.set(14,.07,0); g.add(pond);
+  for (let i = 0; i < 24; i++){ const a = i/24*Math.PI*2; mesh(new THREE.DodecahedronGeometry(rnd(.8,1.8),0), rock, 14+Math.cos(a)*17, .5, Math.sin(a)*17, g); }
+  const pts = [], N = 90; const pos = new Float32Array(N*3);
+  for (let i = 0; i < N; i++){ pos[i*3] = 20+rnd(-6,6); pos[i*3+1] = rnd(0,10); pos[i*3+2] = rnd(-8,8); }
+  const mg = new THREE.BufferGeometry(); mg.setAttribute('position', new THREE.BufferAttribute(pos,3));
+  const mt = canvasTex(64,64,(c,w,h) => { const gr = c.createRadialGradient(32,32,2,32,32,30); gr.addColorStop(0,'rgba(255,255,255,.9)'); gr.addColorStop(1,'rgba(255,255,255,0)'); c.fillStyle = gr; c.fillRect(0,0,w,h); });
+  mist = new THREE.Points(mg, new THREE.PointsMaterial({ map:mt, size:11, transparent:true, opacity:.5, depthWrite:false }));
+  g.add(mist);
+  updaters.push(dt => {
+    fallTex.offset.y += dt*1.9;
+    const a = mist.geometry.attributes.position;
+    for (let i = 0; i < N; i++){ let y = a.getY(i) + dt*(2+(i%5)*.6); if (y > 14){ y = 0; a.setX(i, 20+rnd(-6,6)); a.setZ(i, rnd(-8,8)); } a.setY(i,y); }
+    a.needsUpdate = true;
+  });
+}
+function makeLabel(text){
+  const t = canvasTex(512,128,(c,w,h) => { c.fillStyle = '#b3122b'; c.fillRect(0,0,w,h); c.strokeStyle = '#ffd36b'; c.lineWidth = 8; c.strokeRect(6,6,w-12,h-12); c.fillStyle = '#fff'; c.font = 'bold 64px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, w/2, h/2+4); });
+  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t;
+}
+function buildPavilion(z){
+  const g = new THREE.Group(); g.position.set(0,0,z); scene.add(g);
+  const white = M(0xf4efe6,.6), roof = M(0x9b2335,.7), glow = M(0xffd27a,.3,0,{ emissive:0xffb347, emissiveIntensity:1.4 });
+  mesh(CG(10,10.6,.6,32), M(0xb9ab98,.8), 0,.3,0, g);
+  for (let i = 0; i < 8; i++){ const a = i/8*Math.PI*2; mesh(CG(.32,.38,6,12), white, Math.cos(a)*8, 3.6, Math.sin(a)*8, g); }
+  mesh(new THREE.ConeGeometry(11.5,4.5,32), roof, 0,8.9,0, g); mesh(CG(10.6,10.6,.4,32), white, 0,6.7,0, g);
+  mesh(CG(1.7,1.7,.12,24), M(0xffffff,.9), 0,1.45,0, g);
+  mesh(CG(.15,.15,1.1,8), white, 0,.95,0, g);
+  [[-2.4,0],[2.4,0]].forEach(([x,zz]) => { mesh(BG(.9,.12,.9), M(0x5c2c16), x,.9,zz, g); mesh(BG(.9,1,.12), M(0x5c2c16), x,1.4,zz+(x<0?-.45:.45), g); });
+  [-.7,.7].forEach(x => { mesh(CG(.09,.09,.55,8), M(0xfff5dc), x,1.75,0, g, false); mesh(SG(.07,8), glow, x,2.1,0, g, false); const l = new THREE.PointLight(0xffb347,0,16); l.position.set(x,2.4,0); g.add(l); lanterns.push(l); });
+  const vase = mesh(CG(.2,.14,.4,10), M(0x3b6ea5,.3), 0,1.7,.55, g);
+  for (let i = 0; i < 9; i++) mesh(SG(.14,8), M(i%2?0xd62839:0xff4d6d,.6), rnd(-.3,.3),2.0+rnd(0,.25),.55+rnd(-.25,.25), g);
+  for (let i = 0; i < 28; i++){ const a = i/28*Math.PI*2; mesh(SG(.14,8), glow, Math.cos(a)*10.6, 6.55, Math.sin(a)*10.6, g, false); }
+  [-1,1].forEach(s => { const l = new THREE.PointLight(0xffa24d,0,28); l.position.set(s*6,5,6); g.add(l); lanterns.push(l); });
+  const fz = z + 16, pole = M(0xe8e8e8,.4,.5);
+  [-9,9].forEach(x => mesh(CG(.18,.18,9,8), pole, x,4.5,fz, scene));
+  const ban = new THREE.Mesh(new THREE.PlaneGeometry(18,2.6), new THREE.MeshBasicMaterial({ map:makeLabel('FINISH'), side:THREE.DoubleSide }));
+  ban.position.set(0,8,fz); scene.add(ban);
+  const arch = M(0x2f9e44,.9); for (let i = 0; i < 40; i++){ const a = i/40*Math.PI; mesh(SG(.35,8), i%3?arch:M(0xff6b81,.7), Math.cos(a)*9, 4.2+Math.sin(a)*4.8-0, fz+.6, scene, false); }
+}
+function buildScenery(){
+  const d = new THREE.Object3D(), col = new THREE.Color(), pts = [];
+  for (let i = 0; i < 1150; i++){
+    const side = Math.random() < .5 ? 1 : -1, x = side > 0 ? rnd(15,130) : -rnd(15,36), z = -rnd(10, LEN+70);
+    if (Math.abs(z - WORLD.river) < 24) continue;
+    if (x > 18 && x < 110 && Math.abs(z - WORLD.fall) < 50) continue;
+    if (z < -LEN+80 && Math.abs(x) < 34) continue;
+    pts.push([x, z, rnd(.8,1.9), Math.random()]);
+  }
+  const n = pts.length;
+  const trunk = new THREE.InstancedMesh(CG(.22,.4,3,6), M(0x5a3b22,.95), n);
+  const c1 = new THREE.InstancedMesh(new THREE.ConeGeometry(2.3,5,8), M(0x2d6a32,.9), n);
+  const c2 = new THREE.InstancedMesh(new THREE.ConeGeometry(1.7,4,8), M(0x2d6a32,.9), n);
+  pts.forEach(([x,z,s,r], i) => {
+    d.rotation.set(0,r*6,0); d.scale.setScalar(s);
+    d.position.set(x,1.5*s,z); d.updateMatrix(); trunk.setMatrixAt(i,d.matrix);
+    d.position.y = 3.8*s; d.updateMatrix(); c1.setMatrixAt(i,d.matrix);
+    d.position.y = 6.2*s; d.scale.setScalar(s*.82); d.updateMatrix(); c2.setMatrixAt(i,d.matrix);
+    col.setHSL(.27+r*.08, .55, .17+r*.12); c1.setColorAt(i,col); c2.setColorAt(i,col);
+  });
+  [trunk,c1,c2].forEach(m => { m.castShadow = true; m.receiveShadow = true; scene.add(m); });
+
+  const bushN = 480, bush = new THREE.InstancedMesh(SG(1,8), M(0x3b8a3e,.95), bushN);
+  for (let i = 0; i < bushN; i++){
+    const side = Math.random() < .5 ? 1 : -1, x = side*rnd(9,48), z = -rnd(5, LEN+30); if (Math.abs(z-WORLD.river) < 22) { d.position.set(0,-50,0); } else d.position.set(x,.5,z);
+    d.rotation.set(0,Math.random()*3,0); d.scale.set(rnd(.8,1.8),rnd(.6,1.2),rnd(.8,1.8)); d.updateMatrix(); bush.setMatrixAt(i,d.matrix);
+    col.setHSL(.25+rnd(0,.1),.5,.2+rnd(0,.12)); bush.setColorAt(i,col);
+  }
+  bush.castShadow = true; scene.add(bush);
+
+  const gN = 2300, grass = new THREE.InstancedMesh(new THREE.ConeGeometry(.09,.7,3), M(0x4a9e46,1), gN);
+  for (let i = 0; i < gN; i++){
+    d.position.set(rnd(-45,45), .3, -rnd(0,LEN+40)); d.rotation.set(rnd(-.2,.2),Math.random()*3,rnd(-.2,.2)); d.scale.set(1,rnd(.6,1.6),1); d.updateMatrix(); grass.setMatrixAt(i,d.matrix);
+    col.setHSL(.24+rnd(0,.1),.55,.25+rnd(0,.15)); grass.setColorAt(i,col);
+  }
+  scene.add(grass);
+  const fN = 700, flw = new THREE.InstancedMesh(SG(.14,6), M(0xffffff,.6), fN), pal = [0xff5d8f,0xffd93d,0xffffff,0xb784f5,0xff8c42];
+  for (let i = 0; i < fN; i++){
+    d.position.set(rnd(-30,30), .22, -rnd(0,LEN*.45)); d.rotation.set(0,0,0); d.scale.setScalar(rnd(.8,1.4)); d.updateMatrix(); flw.setMatrixAt(i,d.matrix);
+    col.setHex(pal[i%pal.length]); flw.setColorAt(i,col);
+  }
+  scene.add(flw);
+  const rN = 160, rocks = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1,0), M(0x7a7a7a,.95,0,{ flatShading:true }), rN);
+  for (let i = 0; i < rN; i++){
+    const s = rnd(.5,2.2); d.position.set((Math.random()<.5?-1:1)*rnd(10,40), s*.4, -rnd(0,LEN)); d.rotation.set(rnd(0,3),rnd(0,3),rnd(0,3)); d.scale.set(s,s*.7,s); d.updateMatrix(); rocks.setMatrixAt(i,d.matrix);
+  }
+  rocks.castShadow = true; scene.add(rocks);
+
+  const mtn = M(0x56687a,.95,0,{ flatShading:true }), snow = M(0xf5f8ff,.7,0,{ flatShading:true });
+  for (let i = 0; i < 26; i++){
+    const h = rnd(80,170), r = h*.55, x = (i%2?1:-1)*rnd(190,300) + (i%2?60:-60), z = -i*95;
+    mesh(new THREE.ConeGeometry(r,h,7), mtn, x,h/2-4,z, scene);
+    mesh(new THREE.ConeGeometry(r*.34,h*.3,7), snow, x,h*.86-4,z, scene, false);
+  }
+  const cm = new THREE.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:.92 }); cloudMat = cm;
+  for (let i = 0; i < 26; i++){
+    const c = new THREE.Group();
+    for (let j = 0; j < 5; j++){ const s = mesh(SG(rnd(10,20),8), cm, j*rnd(12,18)-30, rnd(-2,4), rnd(-6,6), c, false); s.scale.y = .55; }
+    c.position.set(rnd(-400,400), rnd(90,150), -rnd(0,LEN)); scene.add(c); clouds.push(c);
+  }
+}
+
+/* ===================== SCENE ===================== */
+function init3D(){
+  scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0xbfe3f5, 0.0024);
+  camera = new THREE.PerspectiveCamera(74, innerWidth/innerHeight, .1, 3200);
+  const mobileDevice = matchMedia('(max-width: 800px), (pointer: coarse)').matches;
+  renderer = new THREE.WebGLRenderer({ antialias:!mobileDevice, powerPreference:'high-performance', alpha:false, stencil:false, depth:true });
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, mobileDevice ? 1.35 : 1.75));
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08;
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  $('canvas-container').appendChild(renderer.domElement);
+
+  sky = new THREE.Mesh(new THREE.SphereGeometry(1500,32,16), new THREE.ShaderMaterial({
+    side:THREE.BackSide, depthWrite:false, fog:false,
+    uniforms:{ top:{value:new THREE.Color()}, bot:{value:new THREE.Color()} },
+    vertexShader:'varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'uniform vec3 top;uniform vec3 bot;varying vec3 vP;void main(){float h=clamp(normalize(vP).y,0.,1.);gl_FragColor=vec4(mix(bot,top,pow(h,.55)),1.);}'
+  }));
+  sky.frustumCulled = false; scene.add(sky);
+  sunMesh = new THREE.Mesh(SG(28,16), new THREE.MeshBasicMaterial({ color:0xfff1c1, fog:false })); sunMesh.frustumCulled = false; scene.add(sunMesh);
+  sunGlow = new THREE.Mesh(SG(70,16), new THREE.MeshBasicMaterial({ color:0xffd9a0, transparent:true, opacity:.25, fog:false, depthWrite:false })); sunGlow.frustumCulled = false; scene.add(sunGlow);
+
+  hemiLight = new THREE.HemisphereLight(0xe0f4ff, 0x2d6a32, .8); scene.add(hemiLight);
+  dirLight = new THREE.DirectionalLight(0xfff3d6, 1.2); dirLight.castShadow = true;
+  dirLight.shadow.mapSize.set(mobileDevice ? 1024 : 1536, mobileDevice ? 1024 : 1536); dirLight.shadow.bias = -.0004;
+  const sc = dirLight.shadow.camera; sc.near = 1; sc.far = 260; sc.left = sc.bottom = -50; sc.right = sc.top = 50;
+  scene.add(dirLight); scene.add(dirLight.target);
+
+  const groundTex = canvasTex(256,256,(c,w,h) => {
+    c.fillStyle = '#2f6e34'; c.fillRect(0,0,w,h);
+    for (let i = 0; i < 3500; i++){ c.fillStyle = Math.random() > .5 ? 'rgba(86,160,70,.4)' : 'rgba(22,58,26,.4)'; c.fillRect(Math.random()*w, Math.random()*h, 2, rnd(3,6)); }
+  });
+  groundTex.repeat.set(110, 330);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(550, LEN+700), new THREE.MeshStandardMaterial({ map:groundTex, roughness:.95 }));
+  ground.rotation.x = -Math.PI/2; ground.position.z = -(LEN+300)/2 + 150; ground.receiveShadow = true; scene.add(ground);
+  const pathTex = canvasTex(128,128,(c,w,h) => { c.fillStyle = '#8a6a45'; c.fillRect(0,0,w,h); for (let i = 0; i < 700; i++){ c.fillStyle = `rgba(${Math.random()<.5?'60,42,25':'170,140,100'},.35)`; c.fillRect(Math.random()*w,Math.random()*h,2,2); } });
+  pathTex.repeat.set(2, LEN/8);
+  const path = new THREE.Mesh(new THREE.PlaneGeometry(9, LEN+200), new THREE.MeshStandardMaterial({ map:pathTex, roughness:1 }));
+  path.rotation.x = -Math.PI/2; path.position.set(0,.03,-LEN/2); path.receiveShadow = true; scene.add(path);
+
+  const lakeTex = canvasTex(256,256,(c,w,h) => { c.fillStyle = '#1b6fb5'; c.fillRect(0,0,w,h); for (let i = 0; i < 120; i++){ c.strokeStyle = `rgba(255,255,255,${rnd(.05,.25)})`; c.beginPath(); const x = rnd(0,w), y = rnd(0,h); c.moveTo(x,y); c.lineTo(x+rnd(10,40),y); c.stroke(); } });
+  lakeTex.repeat.set(10, 120);
+  const lake = new THREE.Mesh(new THREE.PlaneGeometry(170, LEN+300), new THREE.MeshStandardMaterial({ map:lakeTex, roughness:.15, metalness:.4 }));
+  lake.rotation.x = -Math.PI/2; lake.position.set(-125,.04,-LEN/2); scene.add(lake); updaters.push(dt => lakeTex.offset.y += dt*.01);
+
+  buildScenery(); buildBridgeAndRiver(WORLD.river); buildWaterfall(WORLD.fall); buildPavilion(WORLD.finish);
+  setupObstacles();
+
+  sabitGroup = createHorseAndRider(0x161618, true, 'Sabit');
+  riyaGroup  = createHorseAndRider(0xf5f6f8, false, 'Riya');
+  sabitGroup.position.set(1.6,0,0); riyaGroup.position.set(-1.6,0,0);
+  scene.add(sabitGroup, riyaGroup);
+  playerGroup = selectedChar === 'Sabit' ? sabitGroup : riyaGroup;
+  remoteGroup = selectedChar === 'Sabit' ? riyaGroup : sabitGroup;
+  remoteTarget.x = remoteGroup.position.x; remoteTarget.z = 0;
+  updateDay(0); updateCamera(1, true);
+}
+function setupObstacles(){
+  const tiger = makeTiger(); tiger.position.set(3.5,0,WORLD.tiger); scene.add(tiger); tigerEnemy=tiger;
+  const eleph = makeElephant(); eleph.position.set(-4,0,WORLD.elephant); scene.add(eleph); elephantEnemy=eleph;
+  const snake = makeSnake(); snake.position.set(0,0,WORLD.snake); scene.add(snake);
+  let tigerChasing=false,elephantAngry=false;
+  const activateHazard = (id) => {
+    if(id==='tiger'&&!tigerChasing&&tigerEnemy&&tigerEnemy.visible){setStatus('TIGER ATTACK! Gallop and escape before it catches you!');sfxRoar();vibrate([250,100,350]);tigerChasing=true;}
+    if(id==='elephant'&&!elephantAngry&&elephantEnemy&&elephantEnemy.visible){setStatus('ANGRY ELEPHANT! It is charging — turn sharply and escape!');sfxTrumpet();vibrate([180,80,220]);elephantAngry=true;}
+    if(id==='snake'){setStatus('COBRA STRIKE! Jump now and steer around the snake!');sfxHiss();sfxNeigh(.8);vibrate([60,40,60,40,120]);isStopped=true;setTimeout(()=>{isStopped=false;},650);}
+    if(id==='bridge'){setStatus('BROKEN BRIDGE AHEAD! Stay in the middle and jump over each missing plank.');sfxCreak();vibrate([80,60,80]);}
+    if(id==='waterfall'){setStatus('A huge waterfall thunders beside the trail!');vibrate(120);}
+  };
+  window.applyNetworkHazard = activateHazard;
+  const register = (id,pos,r) => obstacles.push({id,pos,r,done:false,fn(){
+    // The host owns hazard timing so both screens receive the same event exactly once.
+    if(isMultiplayer&&!isHost)return;
+    activateHazard(id);
+    if(isMultiplayer&&conn&&conn.open)conn.send({type:'hazard',id});
+  }});
+  register('tiger',tiger.position,13);
+  register('elephant',eleph.position,12);
+  register('snake',snake.position,7);
+  register('bridge',new THREE.Vector3(0,0,WORLD.river),20);
+  register('waterfall',new THREE.Vector3(26,0,WORLD.fall),90);
+  updaters.push((dt, t) => {
+    tiger.userData.update(t,tigerChasing);
+    const targets = isMultiplayer && remoteGroup ? [playerGroup,remoteGroup] : [playerGroup];
+    const nearestTarget = animal => targets.reduce((best,g) => {
+      const d=Math.hypot(g.position.x-animal.position.x,g.position.z-animal.position.z);
+      return !best||d<best.distance?{group:g,distance:d}:best;
+    },null);
+    const tigerTarget = nearestTarget(tiger);
+    if(tigerChasing&&tiger.visible&&tigerTarget){
+      const chaseTarget=tigerTarget.group;
+      const dx=chaseTarget.position.x-tiger.position.x,dz=chaseTarget.position.z-tiger.position.z,d=Math.hypot(dx,dz)||1;
+      tiger.position.x+=dx/d*dt*10;tiger.position.z+=dz/d*dt*10;
+      if(d<3.4&&gameActive&&(!isMultiplayer||isHost)){
+        gameActive=false;
+        const title='Caught by the tiger!',message='<p>The tiger caught the horses. Gallop away as soon as you hear its roar.</p>';
+        if(isMultiplayer&&conn&&conn.open)conn.send({type:'fail',title,message});
+        showModal(title,message,'Restart Adventure',()=>location.reload());
+      }
+      if(d>75)tigerChasing=false;
+    }
+    eleph.userData.update(t);
+    const elephantTarget = nearestTarget(eleph);
+    if(elephantAngry&&eleph.visible&&elephantTarget){
+      const chaseTarget=elephantTarget.group;
+      const dx=chaseTarget.position.x-eleph.position.x,dz=chaseTarget.position.z-eleph.position.z,d=Math.hypot(dx,dz)||1;
+      eleph.position.x+=dx/d*dt*7;eleph.position.z+=dz/d*dt*7;
+      if(d<3.8&&gameActive&&(!isMultiplayer||isHost)){
+        gameActive=false;
+        const title='Trampled by the elephant!',message='<p>The elephant charged. Keep your distance and ride around it.</p>';
+        if(isMultiplayer&&conn&&conn.open)conn.send({type:'fail',title,message});
+        showModal(title,message,'Restart Adventure',()=>location.reload());
+      }
+      if(d>65)elephantAngry=false;
+    }
+    snake.userData.update(t);
+  });
+}
+
+/* ===================== DAY / NIGHT (the 4th dimension: time) ===================== */
+const cTopA = new THREE.Color(0x2f7fd8), cTopB = new THREE.Color(0x2a2d6a), cBotA = new THREE.Color(0xbfe3f5), cBotB = new THREE.Color(0xff9a5c);
+const cSunA = new THREE.Color(0xfff3d6), cSunB = new THREE.Color(0xff8a3d), cCloudB = new THREE.Color(0xffc9a0);
+function updateDay(p){
+  const el = THREE.MathUtils.lerp(58, 5, p) * Math.PI / 180;
+  sunDir.set(.25, Math.sin(el), -Math.cos(el)).normalize();
+  sky.material.uniforms.top.value.lerpColors(cTopA, cTopB, p);
+  sky.material.uniforms.bot.value.lerpColors(cBotA, cBotB, p);
+  scene.fog.color.copy(sky.material.uniforms.bot.value);
+  dirLight.color.lerpColors(cSunA, cSunB, p); dirLight.intensity = THREE.MathUtils.lerp(1.25, .75, p);
+  hemiLight.intensity = THREE.MathUtils.lerp(.8, .42, p);
+  sunMesh.material.color.lerpColors(new THREE.Color(0xfff1c1), new THREE.Color(0xff7a2e), p);
+  cloudMat.color.lerpColors(new THREE.Color(0xffffff), cCloudB, p);
+  lanterns.forEach(l => l.intensity = Math.max(0, (p - .6) / .4) * 1.8);
+}
+
+/* ===================== GAME LOOP ===================== */
+function updateCamera(dt, snap){
+  const p=playerGroup.position,air=jumpTime>0,tgt=new THREE.Vector3(p.x*.88,p.y+4.7+(air?1.1:0),p.z+(controls.sprint?10.8:9.4));if(snap)camera.position.copy(tgt);else camera.position.lerp(tgt,1-Math.exp(-dt*5.5));camera.lookAt(p.x,p.y+1.55,p.z-(controls.sprint?6.2:5));
+}
+function updatePlayer(dt){
+  if (!gameActive || !playerGroup) return;
+  const p = playerGroup.position;
+  shotCooldown=Math.max(0,shotCooldown-dt);
+  let dx = 0, dz = 0;
+  if (!isStopped){
+    if(aimMode){
+      if(controls.left)playerGroup.rotation.y+=dt*1.65;
+      if(controls.right)playerGroup.rotation.y-=dt*1.65;
+      if(gyroEnabled&&Math.abs(tiltX)>.15)playerGroup.rotation.y-=tiltX*dt*1.2;
+      if(controls.up)dz-=1;if(controls.down)dz+=1;
+    }else{
+      if (controls.left) dx -= 1; if (controls.right) dx += 1; if (controls.up) dz -= 1; if (controls.down) dz += 1;
+      if (gyroEnabled){ if (Math.abs(tiltX) > .15) dx += tiltX; if (Math.abs(tiltY) > .15) dz += tiltY; }
+    }
+  }
+  const bridgeOffset=p.z-WORLD.river;onBridge=Math.abs(p.x)<3.2&&Math.abs(bridgeOffset)<10;
+  jumpCooldown=Math.max(0,jumpCooldown-dt);if(controls.jump&&jumpCooldown<=0&&!isStopped){jumpTime=.72;jumpCooldown=.9;controls.jump=false;sfxCreak();vibrate(35);}if(jumpTime>0)jumpTime=Math.max(0,jumpTime-dt);
+  const brokenDeck=onBridge&&(Math.abs(bridgeOffset-3.4)<0.72||Math.abs(bridgeOffset+3.32)<0.72);
+  if(brokenDeck&&jumpTime<=0&&!inWater&&p.y<1.05){
+    setStatus('Missing bridge plank! Jump over the gap. Returning to the safe edge…');sfxCreak();vibrate([100,70,180]);
+    p.z=WORLD.river+(bridgeOffset>0?6.2:-5.4);p.x=THREE.MathUtils.clamp(p.x,-1.2,1.2);
+    if(isMultiplayer&&conn&&conn.open)conn.send({type:'bridge-fail',actor:selectedChar});
+    isStopped=true;setTimeout(()=>{isStopped=false;},750);
+  }
+  const wasWater = inWater;
+  inWater = !onBridge && Math.abs(p.z - WORLD.river) < 8.6;
+  if (inWater && !wasWater){ setStatus('Splash! Deep water slows the horse — use the bridge.'); sfxSplash(); vibrate(100); }
+  speedMul = inWater ? .38 : 1;
+  const len = Math.hypot(dx, dz), speed = BASE_SPEED * (controls.sprint ? 1.5 : 1) * speedMul;
+  let moving = false;
+  if (len > .05){
+    moving = true; if (len > 1){ dx /= len; dz /= len; }
+    p.x = Math.max(-22, Math.min(22, p.x + dx*speed*dt)); p.z += dz*speed*dt; if (p.z > 6) p.z = 6;
+    playerGroup.rotation.y += (Math.atan2(-dx, -dz) - playerGroup.rotation.y) * Math.min(1, dt*10);
+    gallopPhase += dt * (controls.sprint ? 18 : 13); animateHorseAndRider(playerGroup, gallopPhase);
+    stepTimer -= dt; if (stepTimer <= 0){ sfxHoof(); stepTimer = controls.sprint ? .2 : .29; }
+  }
+  const jumpY=jumpTime>0?Math.sin((jumpTime/.72)*Math.PI)*2.15:0;const ty=(onBridge?.5:(inWater?-.2:0))+jumpY;p.y+=(ty-p.y)*Math.min(1,dt*14);
+  if(!isMultiplayer||isHost)obstacles.forEach(o => {
+    const dLocal = Math.hypot(p.x - o.pos.x, p.z - o.pos.z);
+    const rp = isMultiplayer && remoteGroup ? remoteGroup.position : null;
+    const dRemote = rp ? Math.hypot(rp.x - o.pos.x, rp.z - o.pos.z) : Infinity;
+    const d = Math.min(dLocal, dRemote);
+    if (!o.done && d < o.r){ o.done = true; o.fn(); }
+    if (o.solid && dLocal < o.solid){ const k = o.solid / (dLocal || .01); p.x = o.pos.x + (p.x - o.pos.x)*k; p.z = o.pos.z + (p.z - o.pos.z)*k; p.x = Math.max(-22, Math.min(22, p.x)); }
+  });
+  netSendTimer -= dt;
+  if (conn && conn.open && netSendTimer <= 0){
+    conn.send({type:'move',x:p.x,y:p.y,z:p.z,ry:playerGroup.rotation.y,moving,jumping:jumpTime>0,level:currentLevel});if(isHost&&performance.now()-lastNetState>500){conn.send({type:'world',level:currentLevel,time:gameTimer});lastNetState=performance.now();}netSendTimer=1/15;
+  }
+  checkChapters();
+  const slowerRiderZ = isMultiplayer && isHost && remoteGroup ? Math.max(p.z,remoteGroup.position.z) : p.z;
+  const nextLevel=slowerRiderZ>-900?1:(slowerRiderZ>-1800?2:3);
+  if((!isMultiplayer||isHost)&&nextLevel!==currentLevel&&!levelTransitionLock){currentLevel=nextLevel;gameTimer=180;levelTransitionLock=true;setTimeout(()=>{levelTransitionLock=false;},1500);sfxWin();vibrate([80,60,80]);if(conn&&conn.open)conn.send({type:'level',level:currentLevel,time:180});showStory(`LEVEL ${currentLevel} · ${['','Forest Escape','Mountain Rush','The Last Promise'][currentLevel]}`,'New trail discovered! You have three minutes for this stage. Stay together and watch the path.',4500);}
+  const bothAtFinish = !isMultiplayer || !isHost || !remoteGroup || remoteGroup.position.z < WORLD.finish+14;
+  if(p.z<WORLD.finish+14&&bothAtFinish&&gameActive&&(!isMultiplayer||isHost)){finishGame(false);if(conn&&conn.open)conn.send({type:'win'});}
+  const prog=Math.min(1,-p.z/LEN);$('level-hud').innerText=`LEVEL ${currentLevel} / 3 · ${['','FOREST ESCAPE','MOUNTAIN RUSH','THE LAST PROMISE'][currentLevel]}`;
+  $('dist').innerText = `Distance: ${Math.max(0, Math.round(-p.z))} / ${LEN} m`;
+  updateDay(prog);
+}
+function updateRemote(dt){
+  if (!remoteGroup) return;
+  const p = remoteGroup.position; remotePrev.copy(p);
+  if (isMultiplayer){
+    const k = Math.min(1, dt*10);
+    p.x += (remoteTarget.x - p.x)*k; p.y += (remoteTarget.y - p.y)*k; p.z += (remoteTarget.z - p.z)*k;
+    const angleDelta = Math.atan2(Math.sin(remoteTarget.ry - remoteGroup.rotation.y), Math.cos(remoteTarget.ry - remoteGroup.rotation.y));
+    remoteGroup.rotation.y += angleDelta*k;
+  } else {
+    const pp = playerGroup.position, side = selectedChar === 'Sabit' ? -3 : 3;
+    const tx = Math.max(-22, Math.min(22, pp.x + side)), tz = pp.z + 2.2, k = Math.min(1, dt*2.2);
+    p.x += (tx - p.x)*k; p.z += (tz - p.z)*k; p.y += (pp.y - p.y)*k;
+    remoteGroup.rotation.y += (playerGroup.rotation.y - remoteGroup.rotation.y)*Math.min(1,dt*4);
+  }
+  if (p.distanceTo(remotePrev) > .01 || remoteTarget.moving){ remoteGroup.userData.animTime += dt*13; animateHorseAndRider(remoteGroup, remoteGroup.userData.animTime); }
+}
+function finishGame(fromPartner){
+  if(!gameActive)return;
+  gameActive = false; sfxWin(); vibrate([200,100,200,100,400]);
+  if (!fromPartner && !isMultiplayer) {}
+  setTimeout(() => showModal('Epilogue · The Lanterns Glow',
+    `<p>As the sun melts into the lake, <b>Sabit</b> and <b>Riya</b> ride into the Lakeview Pavilion. Hundreds of lanterns light up the evening sky.</p>
+     <div style="font-size:54px;text-align:center;animation:bouquetPop 1.1s ease-out both">💐🌹💐</div><p>Sabit steps down from his horse beneath the lanterns and gently gives Riya a beautiful bouquet of red roses. She smiles as the waterfall glitters in the distance.</p>
+     <p style="color:#ffdd59">Sabit: "Happy anniversary, Riya. I'd cross a thousand valleys for you."<br>Riya: "And I'd ride beside you through every one."</p>
+     <p>Congratulations! Sabit and Riya completed the valley ride with ${Math.max(0,Math.floor(gameTimer/60))}m ${Math.floor(gameTimer%60)}s remaining.</p>`,
+    'Ride Again', () => location.reload()), 1200);
+}
+function updateNameTag(group, id){
+  const el = $(id); if (!group || !el || !camera) return;
+  const v = new THREE.Vector3(group.position.x, group.position.y + 3.45, group.position.z).project(camera);
+  if (v.z > 1){ el.style.display = 'none'; return; }
+  el.style.display = 'block'; el.style.left = ((v.x*.5+.5)*innerWidth) + 'px'; el.style.top = ((-v.y*.5+.5)*innerHeight) + 'px';
+}
+function animate(){
+  requestAnimationFrame(animate);
+  const rawDt = clock.getDelta(), dt = Math.min(rawDt, .05), t = clock.elapsedTime;
+  if (gameActive){
+    updatePlayer(dt);
+    birdTimer -= dt; if (birdTimer <= 0){ sfxBird(); birdTimer = 4 + Math.random()*5; }
+    neighTimer -= dt; if (neighTimer <= 0){ sfxNeigh(.6); neighTimer = 12 + Math.random()*8; }
+    if(!isMultiplayer||isHost)gameTimer-=dt;
+    const m=Math.max(0,Math.floor(gameTimer/60)),s=Math.max(0,Math.floor(gameTimer%60));$('timer').innerText=`Level ${currentLevel} · ${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    if (gameTimer <= 0 && (!isMultiplayer||isHost)){
+      gameActive = false;
+      const title='Time is up',message=`<p>Level ${currentLevel} time ran out. The trail is still waiting for Sabit and Riya.</p>`;
+      if(isMultiplayer&&conn&&conn.open)conn.send({type:'fail',title,message});
+      showModal(title,message,'Restart Adventure',()=>location.reload());
+    }
+  }
+  updateRemote(dt);
+  updaters.forEach(u => u(dt, t));
+  clouds.forEach(c => { c.position.x += dt*3; if (c.position.x > 450) c.position.x = -450; });
+  setAmbient(dt);
+  const p = playerGroup.position;
+  sky.position.copy(camera.position);
+  sunMesh.position.copy(camera.position).addScaledVector(sunDir, 1100); sunGlow.position.copy(sunMesh.position);
+  dirLight.position.copy(p).addScaledVector(sunDir, 90); dirLight.target.position.copy(p);
+  const fovT=68+(controls.sprint&&controls.up?9:0)+(jumpTime>0?2:0); camera.fov += (fovT - camera.fov)*Math.min(1,dt*4); camera.updateProjectionMatrix();
+  updateCamera(dt, false);
+  updateNameTag(sabitGroup, 'tag-sabit'); updateNameTag(riyaGroup, 'tag-riya');
+  renderer.render(scene,camera);fpsFrames++;fpsElapsed+=rawDt;if(fpsElapsed>=1){const fps=Math.round(fpsFrames/fpsElapsed);$('fps-hud').innerText=`FPS: ${fps}`;const touch=matchMedia('(pointer: coarse)').matches,cap=touch?1.35:1.75;if(fps<48&&renderer.getPixelRatio()>.8)renderer.setPixelRatio(Math.max(.8,renderer.getPixelRatio()-.1));else if(fps>58&&renderer.getPixelRatio()<cap)renderer.setPixelRatio(Math.min(cap,renderer.getPixelRatio()+.025));fpsFrames=0;fpsElapsed=0;}
+}
+addEventListener('resize', () => {
+  if (!camera || !renderer) return;
+  camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight); renderer.setPixelRatio(Math.min(devicePixelRatio || 1, matchMedia('(max-width: 800px), (pointer: coarse)').matches ? 1.35 : 1.75));
+});
+</script>
+</body>
+</html>
+t:1.5}<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Horse Riding: Sabit &amp; Riya</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.2/dist/peerjs.min.js"></script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;user-select:none}
+body{margin:0;overflow:hidden;font-family:system-ui,Segoe UI,sans-serif;background:#000;touch-action:none}
+#lobby,#modal{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);color:#fff;background:rgba(12,16,24,.94);padding:22px;border-radius:16px;text-align:center;z-index:25;border:1px solid rgba(255,255,255,.16);width:350px;max-width:92vw;max-height:92vh;overflow-y:auto;box-shadow:0 20px 50px rgba(0,0,0,.75)}
+#modal{display:none;z-index:30;width:420px;line-height:1.5}
+#modal h2{color:#ffb347;margin:0 0 10px}#modal p{font-size:14px;color:#dfe6f0;margin:8px 0}
+input,button{padding:11px 14px;margin:6px 0;border-radius:10px;border:none;font-size:15px;width:100%}
+input{background:#1e2430;color:#fff;border:1px solid #3a4458;user-select:text}
+button{background:#ff4757;color:#fff;cursor:pointer;font-weight:bold;transition:.2s}
+button:active{transform:scale(.97)}button:hover{background:#ff6b81}
+.char-row{display:flex;gap:10px;margin:8px 0 12px}
+.char-btn{flex:1;background:#232a38;border:2px solid #3c465c;color:#cfd8ea;padding:10px 8px;border-radius:10px}
+.char-btn.active{background:rgba(255,71,87,.24);border-color:#ff4757;color:#fff}
+.mode-btn{background:#1e90ff}.mode-btn:hover{background:#3aa0ff}
+.solo-btn{background:#2ed573;color:#09130d}.solo-btn:hover{background:#48e589}
+.copy-btn{background:#ffa502;color:#1b1200}.copy-btn:hover{background:#ffb83a}
+#canvas-container{width:100vw;height:100vh;display:none}
+#ui{position:absolute;top:10px;left:10px;color:#fff;pointer-events:none;font-family:monospace;font-size:15px;text-shadow:2px 2px 6px rgba(0,0,0,.9);z-index:12}
+#status{font-size:12px;color:#ffdd59;margin-top:4px;max-width:58vw;background:rgba(0,0,0,.5);padding:5px 8px;border-radius:8px}
+#story{position:fixed;top:14%;left:50%;transform:translateX(-50%);z-index:14;width:520px;max-width:88vw;text-align:center;color:#fff;background:linear-gradient(180deg,rgba(20,14,30,.82),rgba(20,14,30,.6));padding:12px 18px;border-radius:14px;border:1px solid rgba(255,200,120,.45);opacity:0;transition:opacity .8s;pointer-events:none}
+#story b{display:block;color:#ffb347;letter-spacing:1px;font-size:13px;margin-bottom:4px;text-transform:uppercase}
+#story span{font-size:14px;line-height:1.45}
+#top-chat-bar{position:fixed;top:10px;right:10px;display:none;align-items:center;gap:5px;z-index:16;background:rgba(12,16,24,.78);padding:4px 6px;border-radius:10px;border:1px solid rgba(255,255,255,.22);backdrop-filter:blur(6px)}
+#chat-log{position:fixed;top:54px;right:10px;width:min(290px,72vw);max-height:25vh;overflow:auto;display:none;z-index:16;padding:8px 10px;border-radius:10px;background:rgba(8,12,20,.72);border:1px solid rgba(255,255,255,.18);color:#fff;font-size:12px;line-height:1.4;pointer-events:auto;backdrop-filter:blur(6px)}#chat-log .line{margin:2px 0;overflow-wrap:anywhere}#chat-log .who{color:#ffd27a;font-weight:800}
+#aim-reticle{position:fixed;left:50%;top:47%;transform:translate(-50%,-50%);display:none;z-index:17;color:#ff5252;font-size:34px;font-weight:900;text-shadow:0 0 8px #000;pointer-events:none}
+#chat-input{width:125px;padding:5px 8px;margin:0;font-size:12px;border-radius:7px;background:#1a2130;color:#fff;border:1px solid #3b465c}
+.mini-btn{width:auto;padding:5px 8px;margin:0;font-size:11px;border-radius:7px;background:#1e90ff;color:#fff}
+.mini-btn.muted{background:#57606f}
+#mobile-controls{position:fixed;right:14px;bottom:max(18px, env(safe-area-inset-bottom));display:none;flex-direction:column;align-items:center;gap:8px;z-index:15;touch-action:none}
+.dpad-middle{display:flex;align-items:center;gap:8px}
+.ctrl-btn{width:clamp(48px, 14vw, 60px);height:clamp(48px, 14vw, 60px);border-radius:16px;background:rgba(18,24,38,.72);border:1.5px solid rgba(255,255,255,.32);color:#fff;font-size:22px;font-weight:bold;display:flex;align-items:center;justify-content:center;backdrop-filter:blur(6px);box-shadow:0 8px 20px rgba(0,0,0,.45);margin:0;padding:0}
+.ctrl-btn.pressed,.ctrl-btn:active{background:rgba(255,71,87,.85);border-color:#fff;transform:scale(.93)}
+#gyro-toggle{position:fixed;left:14px;bottom:max(18px, env(safe-area-inset-bottom));display:none;z-index:15;width:auto;padding:9px 12px;font-size:12px;border-radius:10px;background:rgba(18,24,38,.72);border:1px solid rgba(255,255,255,.25)}
+.name-tag{position:absolute;transform:translate(-50%,-100%);padding:3px 9px;border-radius:7px;font-size:12px;font-weight:bold;color:#fff;background:rgba(10,14,22,.78);border:1px solid rgba(255,255,255,.28);pointer-events:none;white-space:nowrap;display:none;z-index:8}
+@keyframes bouquetPop{0%{transform:translateY(30px) scale(.2);opacity:0}70%{transform:translateY(-5px) scale(1.15);opacity:1}100%{transform:translateY(0) scale(1);opacity:1}}
+</style>
+</head>
+<body>
+
+<div id="lobby">
+  <h2 style="color:#ff4757;margin:0 0 2px">HORSE RIDING</h2>
+  <div style="font-size:13px;color:#ffd27a;margin-bottom:3px;font-weight:800;letter-spacing:1.5px">SABIT &amp; RIYA</div>
+  <div style="font-size:12px;color:#a4b0be;margin-bottom:10px">A cinematic valley adventure · Shared Room: riyasabit</div>
+  <div class="char-row">
+    <button type="button" id="btn-sabit" class="char-btn active" onclick="selectCharacter('Sabit')">Boy: Sabit<br><span style="font-size:11px;opacity:.8">Black horse</span></button>
+    <button type="button" id="btn-riya" class="char-btn" onclick="selectCharacter('Riya')">Girl: Riya<br><span style="font-size:11px;opacity:.8">White horse</span></button>
+  </div>
+  <button type="button" class="solo-btn" onclick="startSinglePlayer()">Solo Ride</button>
+  <hr style="border:0;border-top:1px solid rgba(255,255,255,.12);margin:12px 0">
+  <button type="button" class="mode-btn" onclick="startHost()">Create Room · riyasabit</button>
+  <div id="codeRow" style="display:none">
+    <div id="roomCodeDisplay" style="color:#00d2d3;font-weight:bold;font-size:13px;word-break:break-all;margin:6px 0"></div>
+    <button type="button" id="copyBtn" class="copy-btn" onclick="copyRoomCode()">Copy Room Code</button>
+  </div>
+  <input type="text" id="roomInput" value="riyasabit" placeholder="Room code: riyasabit">
+  <button type="button" onclick="startJoin()">Join Room · riyasabit</button>
+  <p id="lobbyMsg" style="font-size:12px;color:#ffdd59;margin:6px 0 0"></p>
+  <p style="font-size:10px;color:#8391a7;margin:8px 0 0">Both players: use Create Room on one device and Join Room on the other. Shared code: riyasabit. Keep both pages open with internet.</p>
+</div>
+
+<div id="modal"><h2 id="modal-title"></h2><div id="modal-text"></div><button type="button" id="modal-btn"></button></div>
+<div id="story"><b id="story-title"></b><span id="story-text"></span></div>
+
+<div id="ui">
+  <div id="timer">Level 1 · 03:00</div>
+  <div id="level-hud">LEVEL 1 / 3 · FOREST ESCAPE</div>
+  <div id="fps-hud">FPS: --</div>
+  <div id="dist">Distance: 0 / 2700 m</div>
+  <div id="status">Use the buttons on the right to ride!</div>
+</div>
+
+<div id="top-chat-bar">
+  <input type="text" id="chat-input" placeholder="Say something..." maxlength="120">
+  <button type="button" id="mic-chat" onclick="toggleVoiceInput()" aria-label="Voice typing">🎙</button>
+  <button type="button" class="mini-btn" onclick="sendChatMessage()">Say</button>
+  <button type="button" id="sound-btn" class="mini-btn" onclick="toggleSound()">🔊</button>
+</div>
+<div id="chat-log" aria-live="polite"></div><div id="aim-reticle">＋</div>
+<button type="button" id="gyro-toggle" onclick="toggleGyro()">Tilt (Gyro): Off</button>
+<div id="mobile-controls">
+  <button type="button" id="btn-up" class="ctrl-btn" aria-label="Forward">▲</button>
+  <div class="dpad-middle">
+    <button type="button" id="btn-left" class="ctrl-btn" aria-label="Left">◀</button>
+    <button type="button" id="btn-down" class="ctrl-btn" aria-label="Backward">▼</button>
+    <button type="button" id="btn-right" class="ctrl-btn" aria-label="Right">▶</button>
+  </div>
+  <button type="button" id="btn-sprint" class="ctrl-btn" aria-label="Gallop" style="width:104px;height:42px;font-size:13px;border-radius:12px">⚡ GALLOP</button>
+  <button type="button" id="btn-jump" class="ctrl-btn" aria-label="Jump" style="width:78px;height:42px;font-size:13px;border-radius:12px">↗ JUMP</button>
+  <div class="dpad-middle"><button type="button" id="btn-aim" class="ctrl-btn" aria-label="Aim" style="width:74px;height:42px;font-size:12px;border-radius:12px">🎯 AIM</button><button type="button" id="btn-fire" class="ctrl-btn" aria-label="Fire" style="width:74px;height:42px;font-size:12px;border-radius:12px;background:rgba(190,35,35,.82)">🔫 FIRE</button></div>
+</div>
+<div id="tag-sabit" class="name-tag">Sabit</div>
+<div id="tag-riya" class="name-tag">Riya</div>
+<div id="canvas-container"></div>
+
+<script>
+/* ===================== GLOBALS ===================== */
+const LEN = 2700;
+const WORLD = { tiger:-115, elephant:-275, snake:-455, river:-735, fall:-930, finish:-LEN };
+let selectedChar = 'Sabit', peer, conn, isMultiplayer = false, isHost = false, started = false;
+let sabitGroup, riyaGroup, playerGroup, remoteGroup, scene, camera, renderer;
+let clock = new THREE.Clock(), gameTimer = 180, gameActive = false, isStopped = false;
+let currentLevel=1,jumpTime=0,jumpCooldown=0,levelTransitionLock=false,fpsFrames=0,fpsElapsed=0,lastNetState=0,speechRecognition=null,micListening=false;
+let gallopPhase = 0, speedMul = 1, onBridge = false, inWater = false, camSnap = true;
+const FIXED_ROOM_CODE = 'riyasabit';
+let roomCode = FIXED_ROOM_CODE, peerReady = false, connectionStarted = false, netSendTimer = 0;
+const BASE_SPEED = 19;
+const controls = { up:false, down:false, left:false, right:false, sprint:false, jump:false };
+let gyroEnabled = false, tiltX = 0, tiltY = 0;
+const remoteTarget = { x:0, y:0, z:0, ry:0, moving:false, jumping:false };
+let remotePrev = new THREE.Vector3();
+let obstacles = [], updaters = [], chaptersShown = {};
+let aimMode=false, tigerEnemy=null, elephantEnemy=null, shotCooldown=0;
+let sky, sunMesh, sunGlow, dirLight, hemiLight, cloudMat, clouds = [], fallTex, riverTex, mist, lanterns = [];
+const sunDir = new THREE.Vector3();
+const $ = id => document.getElementById(id);
+
+/* ===================== AUDIO ===================== */
+let AC = null, master, noiseBuf, amb = {}, soundEnabled = true;
+let stepTimer = 0, birdTimer = 3, neighTimer = 10, stepFlip = 0;
+
+function ensureAudio(){
+  if (!AC){
+    const C = window.AudioContext || window.webkitAudioContext;
+    if (!C) return null;
+    AC = new C();
+    master = AC.createGain(); master.gain.value = soundEnabled ? 0.9 : 0; master.connect(AC.destination);
+    noiseBuf = AC.createBuffer(1, AC.sampleRate * 2, AC.sampleRate);
+    const d = noiseBuf.getChannelData(0);
+    for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+    amb.wind  = loopNoise('lowpass', 380, 0.7, 0.05);
+    amb.river = loopNoise('bandpass', 700, 0.5, 0);
+    amb.fall  = loopNoise('bandpass', 1000, 0.35, 0);
+    amb.rumble= loopNoise('lowpass', 160, 0.7, 0);
+  }
+  if (AC.state === 'suspended') AC.resume().catch(()=>{});
+  return AC;
+}
+function loopNoise(type, f, q, g){
+  const s = AC.createBufferSource(); s.buffer = noiseBuf; s.loop = true;
+  const fl = AC.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q;
+  const gn = AC.createGain(); gn.gain.value = g;
+  s.connect(fl); fl.connect(gn); gn.connect(master); s.start(); return gn;
+}
+function ready(){ return soundEnabled && !!ensureAudio(); }
+function env(g, t, a, d, v){
+  g.gain.setValueAtTime(0.0001, t);
+  g.gain.linearRampToValueAtTime(v, t + a);
+  g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+}
+function tone(type, f0, f1, dur, vol, delay = 0, attack = 0.01, filt){
+  const t = AC.currentTime + delay, o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur);
+  env(g, t, attack, dur, vol);
+  let n = o;
+  if (filt){ const f = AC.createBiquadFilter(); f.type = filt[0]; f.frequency.value = filt[1]; f.Q.value = filt[2] || 1; o.connect(f); n = f; }
+  n.connect(g); g.connect(master); o.start(t); o.stop(t + dur + 0.05);
+}
+function burst(type, f, q, dur, vol, delay = 0, attack = 0.01){
+  const t = AC.currentTime + delay, s = AC.createBufferSource(); s.buffer = noiseBuf;
+  const fl = AC.createBiquadFilter(); fl.type = type; fl.frequency.value = f; fl.Q.value = q;
+  const g = AC.createGain(); env(g, t, attack, dur, vol);
+  s.connect(fl); fl.connect(g); g.connect(master); s.start(t, Math.random()); s.stop(t + dur + 0.05);
+}
+function sfxHoof(){ if(!ready())return; const v = stepFlip++ % 2 ? 0.55 : 0.8; burst('lowpass', 520, 1, 0.09, 0.9*v); tone('sine', 120, 42, 0.1, 0.7*v); burst('highpass', 2500, 0.8, 0.03, 0.12*v); }
+function sfxNeigh(vol = 1){
+  if(!ready())return;
+  const t = AC.currentTime, o = AC.createOscillator(), lfo = AC.createOscillator(), lg = AC.createGain(), g = AC.createGain();
+  o.type = 'sawtooth';
+  o.frequency.setValueAtTime(480, t); o.frequency.linearRampToValueAtTime(900, t + 0.2);
+  o.frequency.linearRampToValueAtTime(700, t + 0.45); o.frequency.exponentialRampToValueAtTime(300, t + 0.95);
+  lfo.frequency.value = 22; lg.gain.value = 40; lfo.connect(lg); lg.connect(o.frequency);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(0.9*vol, t + 0.08);
+  g.gain.setValueAtTime(0.8*vol, t + 0.6); g.gain.exponentialRampToValueAtTime(0.0001, t + 1);
+  [[800,4],[1800,5]].forEach(([f,q]) => { const b = AC.createBiquadFilter(); b.type='bandpass'; b.frequency.value=f; b.Q.value=q; o.connect(b); b.connect(g); });
+  g.connect(master); o.start(t); lfo.start(t); o.stop(t + 1.05); lfo.stop(t + 1.05);
+  burst('highpass', 3000, 0.7, 0.5, 0.05*vol, 0.05);
+}
+function sfxRoar(){ if(!ready())return; tone('sawtooth',130,55,1.4,0.55,0,0.05,['lowpass',700,2]); tone('square',65,40,1.4,0.35,0,0.05,['lowpass',300]); burst('lowpass',900,1,1.3,0.6,0,0.05); }
+function sfxTrumpet(){ if(!ready())return; tone('sawtooth',300,850,0.35,0.5,0,0.04,['bandpass',1100,2]); tone('sawtooth',850,520,0.7,0.45,0.33,0.02,['bandpass',1100,2]); burst('bandpass',1500,1,0.9,0.12); }
+function sfxHiss(){ if(!ready())return; burst('highpass',4500,0.8,1.0,0.5,0,0.15); burst('bandpass',7000,2,0.8,0.15,0.1,0.1); }
+function sfxCreak(){ if(!ready())return; for(let i=0;i<4;i++){ tone('sawtooth',90+Math.random()*50,55,0.25,0.35,i*0.22,0.02,['bandpass',400,5]); burst('lowpass',300,1,0.18,0.3,i*0.22); } }
+function sfxSplash(){ if(!ready())return; burst('bandpass',1800,0.6,0.5,0.35,0,0.03); burst('lowpass',500,1,0.4,0.3); }
+function sfxBird(){ if(!ready())return; for(let i=0;i<3;i++) tone('sine',1900+Math.random()*500,2900+Math.random()*600,0.1,0.12,i*0.14,0.02); }
+function sfxWin(){ if(!ready())return; [523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>{ tone('triangle',f,f*1.002,0.6,0.3,i*0.16,0.02); tone('sine',f*2,f*2.002,0.5,0.1,i*0.16,0.02); }); }
+function setAmbient(dt){
+  if (!AC || !playerGroup) return;
+  const p = playerGroup.position, tc = AC.currentTime;
+  const dFall = Math.hypot(p.x - 26, p.z - WORLD.fall), dRiver = Math.abs(p.z - WORLD.river);
+  const fall = soundEnabled ? Math.pow(Math.max(0, 1 - dFall / 220), 2) * 0.55 : 0;
+  const river = soundEnabled ? Math.pow(Math.max(0, 1 - dRiver / 120), 2) * 0.22 : 0;
+  amb.fall.gain.setTargetAtTime(fall + 0.0001, tc, 0.2);
+  amb.rumble.gain.setTargetAtTime(fall * 0.9 + 0.0001, tc, 0.2);
+  amb.river.gain.setTargetAtTime(river + 0.0001, tc, 0.2);
+  amb.wind.gain.setTargetAtTime(soundEnabled ? 0.05 + 0.03 * Math.sin(clock.elapsedTime * 0.3) : 0.0001, tc, 0.5);
+}
+function toggleSound(){
+  soundEnabled = !soundEnabled;
+  const b = $('sound-btn'); b.innerText = soundEnabled ? '🔊' : '🔇'; b.classList.toggle('muted', !soundEnabled);
+  ensureAudio();
+  if (AC) master.gain.setTargetAtTime(soundEnabled ? 0.9 : 0, AC.currentTime, 0.05);
+  if (!soundEnabled && 'speechSynthesis' in window) speechSynthesis.cancel();
+}
+function vibrate(p){ try{ if(navigator.vibrate) navigator.vibrate(p); }catch(e){} }
+
+/* ===================== VOICE CHAT ===================== */
+function speakAsOppositeCharacter(text, sender){
+  if (!soundEnabled || !text || !('speechSynthesis' in window)) return;
+  const oppMale = sender === 'Riya', u = new SpeechSynthesisUtterance(text), voices = speechSynthesis.getVoices();
+  if (voices.length){
+    const hints = oppMale ? ['male','man','david','daniel','mark','google uk english male'] : ['female','woman','zira','samantha','victoria','google uk english female','siri'];
+    u.voice = voices.find(v => hints.some(h => v.name.toLowerCase().includes(h))) || voices[0];
+  }
+  u.pitch = oppMale ? 0.78 : 1.32; u.rate = 0.98;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+
+function toggleVoiceInput(){
+ const SR=window.SpeechRecognition||window.webkitSpeechRecognition,btn=$('mic-chat');
+ if(!SR){setStatus('Voice typing needs a supported browser (Chrome works best). You can type instead.');return;}
+ if(micListening&&speechRecognition){speechRecognition.stop();return;}
+ try{speechRecognition=new SR();speechRecognition.continuous=false;speechRecognition.interimResults=true;speechRecognition.lang='bn-BD';
+ speechRecognition.onstart=()=>{micListening=true;btn.textContent='🔴';setStatus('Listening… speak now.');};
+ speechRecognition.onresult=e=>{let t='';for(let i=e.resultIndex;i<e.results.length;i++)t+=e.results[i][0].transcript;$('chat-input').value=t.trim();};
+ speechRecognition.onerror=e=>setStatus('Voice input: '+e.error+'. You can type instead.');
+ speechRecognition.onend=()=>{micListening=false;btn.textContent='🎙';};speechRecognition.start();
+ }catch(e){setStatus('Could not start microphone. Check browser permission.');}
+}
+
+function addChatLine(sender, text){
+  const log=$('chat-log'); if(!log)return;
+  log.style.display='block';
+  const line=document.createElement('div');line.className='line';
+  const who=document.createElement('span');who.className='who';who.textContent=sender+': ';
+  const body=document.createElement('span');body.textContent=String(text).slice(0,120);
+  line.append(who,body);log.appendChild(line);
+  while(log.children.length>7)log.removeChild(log.firstChild);
+  log.scrollTop=log.scrollHeight;
+}
+function sendChatMessage(){
+  const input = $('chat-input'), msg = input.value.trim();
+  if (!msg) return;
+  ensureAudio(); addChatLine(selectedChar,msg);
+  speakAsOppositeCharacter(msg, selectedChar);
+  if (conn && conn.open) conn.send({ type:'chat', text:msg, sender:selectedChar });
+  else setStatus('Chat is available after joining room riyasabit.');
+  input.value = '';
+}
+function setStatus(t){ $('status').innerText = t; }
+
+/* ===================== PISTOL / DEFENCE ===================== */
+function toggleAim(){
+  aimMode=!aimMode;
+  $('aim-reticle').style.display=aimMode?'block':'none';
+  $('btn-aim').classList.toggle('pressed',aimMode);
+  setStatus(aimMode?'Aiming: face the tiger or elephant, then press FIRE.':'Aim mode off.');
+}
+function makeShotEffect(from,to){
+  if(!scene)return;
+  const geo=new THREE.BufferGeometry().setFromPoints([from.clone(),to.clone()]);
+  const beam=new THREE.Line(geo,new THREE.LineBasicMaterial({color:0xffdf7a,transparent:true,opacity:.95}));
+  scene.add(beam);setTimeout(()=>{scene.remove(beam);geo.dispose();beam.material.dispose();},140);
+  const flash=new THREE.PointLight(0xffb347,2.2,8);flash.position.copy(from);scene.add(flash);
+  setTimeout(()=>scene.remove(flash),90);
+}
+function resolveEnemyShot(targetId, shooter){
+  const enemy=targetId==='tiger'?tigerEnemy:targetId==='elephant'?elephantEnemy:null;
+  if(!enemy||!enemy.visible)return false;
+  enemy.visible=false;
+  if(targetId==='tiger')setStatus('Direct hit! The tiger is down. Both riders are safe.');
+  else setStatus('Direct hit! The elephant is down. Both riders are safe.');
+  if(conn&&conn.open&&isHost)conn.send({type:'enemy-down',target:targetId,shooter});
+  sfxWin();vibrate([70,50,70]);
+  return true;
+}
+function fireWeapon(){
+  if(!gameActive||!playerGroup||shotCooldown>0)return;
+  if(!aimMode)toggleAim();
+  shotCooldown=.55;
+  const origin=playerGroup.position.clone();origin.y+=2.2;
+  const forward=new THREE.Vector3(-Math.sin(playerGroup.rotation.y),0,-Math.cos(playerGroup.rotation.y)).normalize();
+  const hit=[['tiger',tigerEnemy],['elephant',elephantEnemy]]
+    .filter(([id,obj])=>obj&&obj.visible)
+    .map(([id,obj])=>({id,obj,delta:obj.position.clone().add(new THREE.Vector3(0,1.4,0)).sub(origin)}))
+    .map(v=>({...v,distance:v.delta.length(),dot:v.delta.clone().normalize().dot(forward)}))
+    .filter(v=>v.distance<95&&v.dot>0.82)
+    .sort((a,b)=>a.distance-b.distance)[0];
+  const end=hit?hit.obj.position.clone().add(new THREE.Vector3(0,1.5,0)):origin.clone().addScaledVector(forward,65);
+  makeShotEffect(origin,end);
+  if(!hit){setStatus('Shot missed. Turn toward the animal, aim and fire again.');return;}
+  if(isMultiplayer&&!isHost){
+    if(conn&&conn.open)conn.send({type:'shoot',target:hit.id,shooter:selectedChar});
+    setStatus('Shot fired! Waiting for room confirmation…');
+  }else resolveEnemyShot(hit.id,selectedChar);
+}
+/* ===================== STORY ===================== */
+const CHAPTERS = [
+{z:-12,t:'LEVEL 1 · Forest Escape',s:'A tiger hunts nearby, an angry elephant guards the path, and a cobra waits ahead. Beyond them, a damaged wooden bridge crosses a roaring river. Jump over the missing planks and ride together!'},
+{z:-910,t:'LEVEL 2 · Mountain Rush',s:'The trail climbs into the mountains. Loose rocks tumble down the slope, the wind grows stronger and the waterfall thunders below. Keep your horse balanced and use careful jumps.'},
+{z:-1810,t:'LEVEL 3 · The Last Promise',s:'The sunset paints the valley gold. The pavilion lights are close now. Sabit has one final surprise waiting for Riya.'}
+];
+let storyTimer;
+function showStory(title, text, ms = 7000){
+  $('story-title').innerText = title; $('story-text').innerText = text;
+  $('story').style.opacity = 1; clearTimeout(storyTimer);
+  storyTimer = setTimeout(() => $('story').style.opacity = 0, ms);
+}
+function checkChapters(){
+  const z = playerGroup.position.z;
+  CHAPTERS.forEach((c, i) => { if (z < c.z && !chaptersShown[i]){ chaptersShown[i] = true; showStory(c.t, c.s); } });
+}
+function showModal(title, html, btnText, cb){
+  $('modal-title').innerText = title; $('modal-text').innerHTML = html;
+  const b = $('modal-btn'); b.innerText = btnText; b.onclick = () => { $('modal').style.display = 'none'; cb(); };
+  $('modal').style.display = 'block';
+}
+
+/* ===================== LOBBY / NETWORK ===================== */
+function selectCharacter(c){
+  selectedChar = c;
+  $('btn-sabit').classList.toggle('active', c === 'Sabit');
+  $('btn-riya').classList.toggle('active', c === 'Riya');
+}
+function setLobbyMessage(message, isError = false){
+  const el = $('lobbyMsg');
+  el.innerText = message;
+  el.style.color = isError ? '#ff7675' : '#ffdd59';
+}
+function setNetworkButtons(disabled){
+  document.querySelectorAll('#lobby button').forEach(b => {
+    if (b.id !== 'copyBtn') b.disabled = disabled;
+  });
+}
+function cleanupPeer(){
+  try { if (conn) conn.close(); } catch(e) {}
+  try { if (peer && !peer.destroyed) peer.destroy(); } catch(e) {}
+  conn = null; peer = null; peerReady = false; connectionStarted = false;
+}
+function startSinglePlayer(){
+  if (started) return;
+  cleanupPeer(); ensureAudio();
+  isMultiplayer = false; isHost = false;
+  beginWorld();
+}
+function startHost(){
+  if (started || peer) return;
+  ensureAudio(); isMultiplayer = true; isHost = true;
+  setNetworkButtons(true);
+  setLobbyMessage('Connecting to the multiplayer service…');
+  try {
+    peer = new Peer(FIXED_ROOM_CODE, {
+      debug: 2,
+      config: { iceServers: [
+        { urls: 'stun:stun.l.google.com:19302' },
+        { urls: 'stun:stun1.l.google.com:19302' }
+      ]}
+    });
+  } catch(err) {
+    setNetworkButtons(false);
+    setLobbyMessage('Could not start multiplayer. Please refresh and try again.', true);
+    return;
+  }
+  peer.on('open', id => {
+    roomCode = FIXED_ROOM_CODE;
+    $('roomCodeDisplay').innerText = 'SHARED ROOM CODE  ·  ' + FIXED_ROOM_CODE;
+    $('codeRow').style.display = 'block';
+    $('copyBtn').innerText = 'Copy Room Code';
+    setLobbyMessage('Room created. Share the code and wait for your partner…');
+    setNetworkButtons(false);
+  });
+  peer.on('connection', incoming => {
+    if (conn && conn.open) { incoming.close(); return; }
+    conn = incoming;
+    setupConnection();
+    setLobbyMessage('Partner found. Connecting…');
+  });
+  peer.on('disconnected', () => {
+    setLobbyMessage('Multiplayer server disconnected. Reconnecting…', true);
+    if (peer && !peer.destroyed) peer.reconnect();
+  });
+  peer.on('error', e => {
+    setNetworkButtons(false);
+    const messages = {
+      'unavailable-id':'Room riyasabit is already active. Join the existing room, or close the other host first.',
+      'peer-unavailable':'Room not found. Check the code and try again.',
+      'network':'Network problem. Check your internet connection.',
+      'server-error':'Multiplayer server error. Please try again.'
+    };
+    setLobbyMessage(messages[e.type] || ('Connection error: ' + e.type), true);
+    if(!started){try{if(peer&&!peer.destroyed)peer.destroy();}catch(_){}peer=null;conn=null;connectionStarted=false;}
+  });
+}
+function startJoin(){
+  if (started || peer) return;
+  ensureAudio();
+  const typed = $('roomInput').value.trim().toLowerCase();
+  if (typed && typed !== FIXED_ROOM_CODE) { setLobbyMessage('Use the shared room code: riyasabit', true); $('roomInput').value=FIXED_ROOM_CODE; $('roomInput').focus(); return; }
+  const id = FIXED_ROOM_CODE; $('roomInput').value=FIXED_ROOM_CODE;
+  isMultiplayer = true; isHost = false;
+  setNetworkButtons(true);
+  setLobbyMessage('Connecting to your partner…');
+  try { peer = new Peer(undefined, { debug: 2, config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]} }); }
+  catch(err) {
+    setNetworkButtons(false);
+    setLobbyMessage('Could not start multiplayer. Please refresh and try again.', true);
+    return;
+  }
+  peer.on('open', () => {
+    conn = peer.connect(id, { reliable:true });
+    setupConnection();
+    setLobbyMessage('Room found. Waiting for the host…');
+  });
+  peer.on('disconnected', () => {
+    setLobbyMessage('Multiplayer server disconnected. Reconnecting…', true);
+    if (peer && !peer.destroyed) peer.reconnect();
+  });
+  peer.on('error', e => {
+    setNetworkButtons(false);
+    const messages = {
+      'peer-unavailable':'Room not found. Check the code and ask your partner to recreate it.',
+      'network':'Network problem. Check your internet connection.',
+      'server-error':'Multiplayer server error. Please try again.'
+    };
+    setLobbyMessage(messages[e.type] || ('Connection error: ' + e.type), true);
+    if(!started){try{if(peer&&!peer.destroyed)peer.destroy();}catch(_){}peer=null;conn=null;connectionStarted=false;}
+  });
+}
+async function copyRoomCode(){
+  if (!roomCode) { setLobbyMessage('Create a room first.', true); return; }
+  const b = $('copyBtn');
+  const success = () => {
+    b.innerText = 'Copied ✓';
+    setLobbyMessage('Room code copied. Send it to your partner.');
+    setTimeout(() => { if (b) b.innerText = 'Copy Room Code'; }, 1800);
+  };
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(roomCode);
+      success(); return;
+    }
+  } catch(e) {}
+  const ta = document.createElement('textarea');
+  ta.value = roomCode; ta.setAttribute('readonly', '');
+  ta.style.position = 'fixed'; ta.style.left = '-9999px'; ta.style.top = '0';
+  document.body.appendChild(ta);
+  ta.focus(); ta.select(); ta.setSelectionRange(0, ta.value.length);
+  let copied = false;
+  try { copied = document.execCommand('copy'); } catch(e) {}
+  ta.remove();
+  if (copied) success();
+  else {
+    $('roomInput').value = roomCode;
+    $('roomInput').focus(); $('roomInput').select();
+    setLobbyMessage('Automatic copy was blocked. The code is selected—copy it manually.');
+  }
+}
+function setupConnection(){
+  if (!conn || connectionStarted) return;
+  connectionStarted = true;
+  conn.on('open', () => {
+    if (isHost) conn.send({ type:'hello', char:selectedChar, room:FIXED_ROOM_CODE });
+    setLobbyMessage(isHost ? 'Partner connected to riyasabit. Starting together…' : 'Connected to riyasabit. Waiting for host…');
+    setNetworkButtons(false);
+  });
+  conn.on('data', data => {
+    if (!data || typeof data !== 'object') return;
+    if (data.type === 'hello' && !started && !isHost){
+      selectedChar = data.char === 'Sabit' ? 'Riya' : 'Sabit';
+      conn.send({ type:'ready' });
+      beginWorld();
+    }
+    if(data.type==='ready'&&!started&&isHost){conn.send({type:'world',level:1,time:180});beginWorld();}
+    if (data.type === 'move' && remoteGroup){
+      remoteTarget.x = Number(data.x) || 0;
+      remoteTarget.y = Number(data.y) || 0;
+      remoteTarget.z = Number(data.z) || 0;
+      remoteTarget.ry = Number(data.ry) || 0;
+      remoteTarget.moving=!!data.moving;remoteTarget.jumping=!!data.jumping;if(!isHost&&typeof data.level==='number')currentLevel=Math.max(1,Math.min(3,data.level));
+    }
+    if (data.type === 'chat' && data.text){
+      const safeText = String(data.text).slice(0,120);
+      addChatLine(data.sender==='Riya'?'Riya':'Sabit',safeText);
+      setStatus(`${data.sender==='Riya'?'Riya':'Sabit'}: "${safeText}"`);
+      speakAsOppositeCharacter(safeText, data.sender);
+    }
+    if(data.type==='level'&&!isHost){currentLevel=Math.max(1,Math.min(3,Number(data.level)||1));gameTimer=180;}
+    if(data.type==='world'&&!isHost&&gameActive){if(typeof data.level==='number')currentLevel=Math.max(1,Math.min(3,data.level));if(typeof data.time==='number')gameTimer=data.time;}
+    if(data.type==='hazard'&&!isHost&&typeof window.applyNetworkHazard==='function')window.applyNetworkHazard(data.id);
+    if(data.type==='shoot'&&isHost)resolveEnemyShot(data.target,data.shooter);
+    if(data.type==='enemy-down'&&!isHost)resolveEnemyShot(data.target,data.shooter);
+    if(data.type==='bridge-fail'&&gameActive){setStatus(`${data.actor==='Sabit'?'Sabit':'Riya'} missed a bridge plank! Jump over the gaps.`);}
+    if(data.type==='fail'&&!isHost&&gameActive){gameActive=false;showModal(data.title||'Adventure failed',data.message||'<p>The adventure ended. Try again together.</p>','Restart Adventure',()=>location.reload());}
+    if(data.type==='win'&&gameActive)finishGame(true);
+  });
+  conn.on('close', () => {
+    if (!started) {
+      setNetworkButtons(false);
+      setLobbyMessage('Partner disconnected. Check the room code and try again.', true);
+      connectionStarted = false;
+    } else setStatus('Your partner disconnected.');
+  });
+  conn.on('error', () => {
+    if (!started) {
+      setNetworkButtons(false);
+      setLobbyMessage('Could not connect to that room. Check the code and internet.', true);
+    } else setStatus('Connection interrupted.');
+  });
+}
+
+function beginWorld(){
+  if (started) return;
+  started = true;
+  $('lobby').style.display = 'none'; $('canvas-container').style.display = 'block';
+  ['top-chat-bar'].forEach(i => $(i).style.display = 'flex'); $('chat-log').style.display='block';
+  $('mobile-controls').style.display = 'flex'; $('gyro-toggle').style.display = 'block';
+  $('tag-sabit').style.display = 'block'; $('tag-riya').style.display = 'block';
+  bindControls(); init3D(); animate();
+  showModal('Prologue · Moonlight Valley',
+    `<p>It is golden hour in Moonlight Valley. <b>Sabit</b> has planned the most special evening of <b>Riya's</b> life — a candlelit dinner at the Lakeview Pavilion, far across the wild valley.</p>
+     <p>There are no roads, only a long trail, two loyal horses, and each other. Tigers, elephants, snakes, a broken bridge and a thundering waterfall stand between them and the lanterns.</p>
+     <p style="color:#ffdd59">Reach the pavilion together before the timer ends. <br>Touch arrows to steer · Hold ▲ to ride · Shift to gallop · E to aim · F to fire</p>`,
+    'Begin the Ride', () => { gameActive = true; ensureAudio(); });
+}
+
+/* ===================== CONTROLS ===================== */
+function bindControls(){
+  [['btn-up','up'],['btn-down','down'],['btn-left','left'],['btn-right','right'],['btn-sprint','sprint'],['btn-jump','jump']].forEach(([id, key]) => {
+    const b = $(id);
+    const press = e => { e.preventDefault(); ensureAudio(); controls[key] = true; b.classList.add('pressed'); };
+    const rel = e => { e.preventDefault(); controls[key] = false; b.classList.remove('pressed'); };
+    b.addEventListener('pointerdown', press); b.addEventListener('pointerup', rel);
+    b.addEventListener('pointerleave', rel); b.addEventListener('pointercancel', rel);
+    b.addEventListener('contextmenu', e => e.preventDefault());
+  });
+  $('btn-aim').addEventListener('click',toggleAim); $('btn-fire').addEventListener('click',fireWeapon);
+  const ci = $('chat-input');
+  ci.addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); sendChatMessage(); } });
+  const setKey = (e, v) => {
+    if (document.activeElement === ci) return;
+    const k = e.key.toLowerCase();
+    if (k === 'arrowup' || k === 'w') controls.up = v;
+    if (k === 'arrowdown' || k === 's') controls.down = v;
+    if (k === 'arrowleft' || k === 'a') controls.left = v;
+    if (k === 'arrowright' || k === 'd') controls.right = v;
+    if(k==='shift')controls.sprint=v;if(k===' '||k==='spacebar')controls.jump=v;if(k==='f'&&v)fireWeapon();if(k==='e'&&v)toggleAim();
+  };
+  window.addEventListener('keydown', e => setKey(e, true));
+  window.addEventListener('keyup', e => setKey(e, false));
+  window.addEventListener('blur', () => { Object.keys(controls).forEach(k => controls[k] = false); document.querySelectorAll('.ctrl-btn').forEach(b => b.classList.remove('pressed')); if(micListening&&speechRecognition) speechRecognition.stop(); });
+}
+function toggleGyro(){
+  ensureAudio();
+  const b = $('gyro-toggle');
+  if (gyroEnabled){ gyroEnabled = false; tiltX = tiltY = 0; b.innerText = 'Tilt (Gyro): Off'; return; }
+  const on = () => { window.addEventListener('deviceorientation', onTilt, true); gyroEnabled = true; b.innerText = 'Tilt (Gyro): On'; };
+  if (typeof DeviceOrientationEvent !== 'undefined' && typeof DeviceOrientationEvent.requestPermission === 'function'){
+    DeviceOrientationEvent.requestPermission().then(r => r === 'granted' ? on() : b.innerText = 'Tilt: permission denied').catch(() => b.innerText = 'Tilt: not allowed');
+  } else if ('DeviceOrientationEvent' in window) on(); else b.innerText = 'Tilt: unsupported';
+}
+function onTilt(e){
+  if (!gyroEnabled) return;
+  tiltX = Math.max(-1, Math.min(1, (e.gamma || 0) / 25));
+  tiltY = Math.max(-1, Math.min(1, ((e.beta || 45) - 45) / 25));
+}
+
+/* ===================== MESH HELPERS ===================== */
+const M = (c, r = .7, m = .05, o) => new THREE.MeshStandardMaterial(Object.assign({ color:c, roughness:r, metalness:m }, o || {}));
+const BG = (w,h,d) => new THREE.BoxGeometry(w,h,d), SG = (r,s=16) => new THREE.SphereGeometry(r,s,s), CG = (a,b,h,s=10) => new THREE.CylinderGeometry(a,b,h,s);
+const rnd = (a,b) => a + Math.random() * (b - a);
+function mesh(geo, mat, x, y, z, parent, shadow = true){
+  const m = new THREE.Mesh(geo, mat); m.position.set(x,y,z); m.castShadow = shadow; m.receiveShadow = true;
+  if (parent) parent.add(m); return m;
+}
+function canvasTex(w, h, draw){ const c = document.createElement('canvas'); c.width = w; c.height = h; draw(c.getContext('2d'), w, h); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = 4; return t; }
+
+/* ===================== CHARACTERS (unchanged design) ===================== */
+function createRiderCharacter(isMale){
+  const rider = new THREE.Group();
+  const skinMat = new THREE.MeshStandardMaterial({ color:0xf0be8c, roughness:.55, metalness:.02 });
+  const shirtMat = new THREE.MeshStandardMaterial({ color:isMale?0x1b4f72:0xc0392b, roughness:.65, metalness:.05 });
+  const pantsMat = new THREE.MeshStandardMaterial({ color:isMale?0x2c3e50:0x34495e, roughness:.75, metalness:.05 });
+  const hairMat = new THREE.MeshStandardMaterial({ color:isMale?0x1c140d:0x2b1810, roughness:.6, metalness:.05 });
+  mesh(BG(.56,.82,.38), shirtMat, 0,2.12,.05, rider);
+  mesh(SG(.25,18), skinMat, 0,2.78,.05, rider);
+  const hair = mesh(SG(.265,18), hairMat, 0,2.83,.08, rider); hair.scale.set(1.02,.95,1.05);
+  if (!isMale) mesh(BG(.36,.55,.16), hairMat, 0,2.52,.25, rider);
+  const armGeo = BG(.14,.52,.14);
+  mesh(armGeo, shirtMat, -.35,2.02,-.12, rider).rotation.x = -.55;
+  mesh(armGeo, shirtMat,  .35,2.02,-.12, rider).rotation.x = -.55;
+  const pistol = new THREE.Group();
+  const gunMetal = M(0x252a32,.32,.78), gunGrip = M(0x3b2418,.82,.05);
+  mesh(BG(.12,.12,.46),gunMetal,0,0,-.18,pistol);
+  mesh(BG(.105,.28,.13),gunGrip,0,-.16,.02,pistol);
+  mesh(BG(.08,.055,.07),M(0x090b0e,.3,.5),0,.07,-.39,pistol);
+  pistol.position.set(.48,2.13,-.36); pistol.rotation.x=-.18; rider.add(pistol);
+  const legGeo = BG(.16,.55,.18);
+  mesh(legGeo, pantsMat, -.44,1.48,.06, rider); mesh(legGeo, pantsMat, .44,1.48,.06, rider);
+  return rider;
+}
+function createHorseAndRider(horseHex, isMale, name){
+  const group = new THREE.Group();
+  const horseMat = new THREE.MeshStandardMaterial({ color:horseHex, roughness:.42, metalness:.08 });
+  const maneMat = new THREE.MeshStandardMaterial({ color:isMale?0x090909:0xd8dce3, roughness:.75, metalness:.05 });
+  const saddleMat = new THREE.MeshStandardMaterial({ color:0x5c2c16, roughness:.6, metalness:.1 });
+  mesh(BG(.86,.92,2.05), horseMat, 0,1.28,0, group);
+  mesh(BG(.9,.18,.72), saddleMat, 0,1.76,.05, group);
+  mesh(BG(.46,.78,.58), horseMat, 0,1.78,-.92, group).rotation.x = .45;
+  mesh(BG(.42,.44,.82), horseMat, 0,2.12,-1.35, group).rotation.x = .25;
+  mesh(BG(.14,.65,.5), maneMat, 0,1.92,-.82, group, false).rotation.x = .45;
+  mesh(BG(.16,.85,.16), maneMat, 0,1.15,1.12, group).rotation.x = .25;
+  const legGeo = BG(.2,.92,.22), legs = {};
+  [['fl',-.3,-.75],['fr',.3,-.75],['bl',-.3,.75],['br',.3,.75]].forEach(([n,x,z]) => {
+    const p = new THREE.Group(); p.position.set(x,.88,z);
+    mesh(legGeo, horseMat, 0,-.44,0, p); group.add(p); legs[n] = p;
+  });
+  const rider = createRiderCharacter(isMale); group.add(rider);
+  group.userData = { name, legs, rider, animTime:0 };
+  return group;
+}
+function animateHorseAndRider(g, t){
+  if (!g || !g.userData.legs) return;
+  const { fl, fr, bl, br } = g.userData.legs, s = Math.sin(t) * .45;
+  fl.rotation.x = s; br.rotation.x = s; fr.rotation.x = -s; bl.rotation.x = -s;
+  if (g.userData.rider) g.userData.rider.position.y = Math.abs(Math.sin(t)) * .06;
+}
+
+/* ===================== WILD ANIMALS ===================== */
+function makeTiger(){
+  const g = new THREE.Group(), o = M(0xd9731a,.8), k = M(0x101010,.9), w = M(0xf3ede2,.8);
+  const eye = M(0xffe14a,.3,0,{ emissive:0xffc400, emissiveIntensity:.8 });
+  mesh(BG(1.1,1.0,2.4), o, 0,1.35,0, g);
+  for (let i = 0; i < 7; i++){
+    mesh(BG(1.14,.1,.16), k, 0,1.4+.07*(i%2),-1+i*.33, g);
+    mesh(BG(.1,.55,.16), k, -.55,1.25,-1+i*.33, g); mesh(BG(.1,.55,.16), k, .55,1.25,-1+i*.33, g);
+  }
+  const head = new THREE.Group(); head.position.set(0,1.75,-1.45); g.add(head);
+  mesh(BG(.85,.75,.8), o, 0,0,0, head); mesh(BG(.5,.32,.3), w, 0,-.18,-.5, head); mesh(BG(.14,.1,.1), k, 0,-.02,-.66, head);
+  mesh(BG(.4,.06,.05), k, 0,-.34,-.6, head);
+  [-.24,.24].forEach(x => { mesh(BG(.18,.12,.05), eye, x,.14,-.41, head); mesh(CG(.14,.2,.2,6), o, x*1.4,.45,.1, head); });
+  const legs = [[-.35,-.9],[.35,-.9],[-.35,.9],[.35,.9]].map(([x,z]) => { const p = new THREE.Group(); p.position.set(x,.95,z); g.add(p); mesh(BG(.26,.95,.28), o, 0,-.47,0, p); return p; });
+  const tail = new THREE.Group(); tail.position.set(0,1.6,1.2); g.add(tail); mesh(BG(.14,.14,1.3), o, 0,.2,.6, tail); mesh(BG(.16,.16,.2), k, 0,.2,1.25, tail);
+  g.scale.setScalar(1.3); g.rotation.y = Math.PI;
+  g.userData.update = (t, run) => {
+    tail.rotation.y = Math.sin(t*3)*.5; head.rotation.y = Math.sin(t*1.2)*.25; head.rotation.x = run ? 0 : Math.sin(t*2)*.05;
+    legs.forEach((l,i) => l.rotation.x = run ? Math.sin(t*14 + (i%2?Math.PI:0))*.7 : 0);
+  };
+  return g;
+}
+function makeElephant(){
+  const g = new THREE.Group(), s = M(0x7a808a,.95,0,{ flatShading:false }), d = M(0x676d77,.95), iv = M(0xf2ead2,.5), k = M(0x111111,.4);
+  const body = mesh(SG(1,24), s, 0,3,0, g); body.scale.set(1.7,1.55,2.4);
+  const head = new THREE.Group(); head.position.set(0,3.4,-2.5); g.add(head);
+  mesh(SG(1.05,20), s, 0,0,0, head);
+  [-1,1].forEach(x => {
+    const ear = mesh(SG(1,14), d, x*1.1,.1,.35, head); ear.scale.set(.12,1.15,.95); ear.rotation.y = x*.4;
+    mesh(SG(.09,8), k, x*.55,.35,-.8, head);
+    const tusk = mesh(new THREE.ConeGeometry(.14,1.7,8), iv, x*.55,-.75,-.95, head); tusk.rotation.x = -1.1;
+  });
+  const trunk = []; let parent = head, py = -.4, pz = -.9;
+  for (let i = 0; i < 5; i++){
+    const seg = new THREE.Group(); seg.position.set(0, py, pz); parent.add(seg);
+    mesh(CG(.38-i*.04,.44-i*.04,.75,10), s, 0,-.37,0, seg); trunk.push(seg); parent = seg; py = -.74; pz = 0;
+  }
+  const legs = [[-.9,-1.4],[.9,-1.4],[-.9,1.4],[.9,1.4]].map(([x,z]) => { const p = new THREE.Group(); p.position.set(x,2,z); g.add(p); mesh(CG(.5,.55,2,10), d, 0,-1,0, p); return p; });
+  const tail = new THREE.Group(); tail.position.set(0,3.4,2.3); g.add(tail); mesh(CG(.05,.08,1.3,6), d, 0,-.6,0, tail);
+  g.rotation.y = Math.PI; g.scale.setScalar(1.1);
+  g.userData.update = t => {
+    trunk.forEach((sg,i) => { sg.rotation.x = .25 + Math.sin(t*1.3 + i*.5)*.2; });
+    head.rotation.y = Math.sin(t*.7)*.15; tail.rotation.z = Math.sin(t*2)*.4;
+    legs.forEach((l,i) => l.rotation.x = Math.sin(t*.9 + i)*.04);
+    g.position.y = 0;
+  };
+  return g;
+}
+function makeSnake(){
+  const g = new THREE.Group(), N = 30, scale = M(0x2f9e44,.35,.15), belly = M(0xcfc27a,.5), dark = M(0x16491f,.4);
+  const segs = [];
+  for (let i = 0; i < N; i++){ const r = .26 - (i/N)*.1; segs.push(mesh(SG(r<.12?.12:r,10), i%3 ? scale : dark, 0,0,0, g)); }
+  const head = mesh(SG(.28,12), scale, 0,0,0, g); head.scale.set(1,.7,1.3);
+  const hood = mesh(SG(.5,12), scale, 0,0,0, g); hood.scale.set(1.1,1.0,.12);
+  const eyeM = M(0xff2a2a,.2,0,{ emissive:0xff0000, emissiveIntensity:.8 });
+  const e1 = mesh(SG(.05,6), eyeM, 0,0,0, g), e2 = mesh(SG(.05,6), eyeM, 0,0,0, g);
+  const tongue = mesh(BG(.03,.02,.3), M(0xdd2244), 0,0,0, g, false);
+  g.userData.update = t => {
+    for (let i = 0; i < N; i++){
+      const f = i/N, rise = Math.max(0, (i - (N-9))/9);
+      segs[i].position.set((i-N*.5)*.28, .18 + rise*rise*1.1, Math.sin(t*2.4 + i*.55)*.55*(1-rise*.8));
+    }
+    const hp = segs[N-1].position;
+    head.position.set(hp.x+.05, hp.y+.1, hp.z - .15 + Math.sin(t*1.6)*.1); hood.position.set(hp.x, hp.y-.15, hp.z - .05);
+    e1.position.set(head.position.x-.12, head.position.y+.1, head.position.z-.25); e2.position.set(head.position.x+.12, head.position.y+.1, head.position.z-.25);
+    tongue.position.set(head.position.x, head.position.y-.05, head.position.z-.5 - Math.abs(Math.sin(t*9))*.12);
+    g.position.y = 0;
+  };
+  return g;
+}
+
+/* ===================== WORLD PIECES ===================== */
+function buildBridgeAndRiver(z){
+  riverTex = canvasTex(256,256,(c,w,h) => {
+    c.fillStyle = '#1f78c1'; c.fillRect(0,0,w,h);
+    for (let i = 0; i < 160; i++){ c.strokeStyle = `rgba(255,255,255,${rnd(.08,.3)})`; c.lineWidth = rnd(1,3); const x = rnd(0,w), y = rnd(0,h); c.beginPath(); c.moveTo(x,y); c.quadraticCurveTo(x+14,y+rnd(-5,5),x+30,y); c.stroke(); }
+  });
+  riverTex.repeat.set(60, 4);
+  const water = new THREE.Mesh(new THREE.PlaneGeometry(500, 18), new THREE.MeshStandardMaterial({ map:riverTex, roughness:.15, metalness:.45, transparent:true, opacity:.93 }));
+  water.rotation.x = -Math.PI/2; water.position.set(0,.06,z); water.receiveShadow = true; scene.add(water);
+  const bankM = M(0x5b4630,1);
+  [-1,1].forEach(s => { const b = mesh(BG(500,.35,2.5), bankM, 0,.1,z + s*10, scene, false); });
+  const wood = M(0x7e4a27,.9), dark = M(0x4a2c15,.95);
+  const bridge = new THREE.Group(); bridge.position.set(0,0,z); scene.add(bridge);
+  for (let i = 0; i < 22; i++){
+    if (i === 7 || i === 15) continue;
+    const p = mesh(BG(6.4,.16,.72), i%3 ? wood : dark, 0,.62,-9.2+i*.84, bridge);
+    p.rotation.z = rnd(-.04,.04); p.rotation.x = rnd(-.03,.03); p.position.y += rnd(-.03,.03);
+  }
+  [-1,1].forEach(s => {
+    mesh(BG(.2,.2,19), dark, s*3.2,.6-.1,0, bridge); mesh(BG(.12,.12,19), wood, s*3.2,1.5,0, bridge);
+    for (let i = 0; i < 8; i++) mesh(BG(.18,1.0,.18), dark, s*3.2,1.0,-9+i*2.6, bridge);
+    for (let i = 0; i < 6; i++){ const rope = mesh(CG(.03,.03,2.8,5), M(0xc2a878,1), s*3.2,1.1+Math.sin(i)*.04,-8+i*3.2, bridge); rope.rotation.x = Math.PI/2; }
+  });
+  for (let i = 0; i < 4; i++) [-1,1].forEach(s => mesh(CG(.18,.22,1.2,6), dark, s*3,-.3,-7.5+i*5, bridge));
+  updaters.push((dt) => { riverTex.offset.x += dt*.05; bridge.rotation.z = Math.sin(clock.elapsedTime*1.1)*.004; });
+}
+function buildWaterfall(z){
+  const g = new THREE.Group(); g.position.set(0,0,z); scene.add(g);
+  const rock = M(0x6b6258,.95,0,{ flatShading:true });
+  for (let i = 0; i < 46; i++){
+    const s = rnd(6,14), m = mesh(new THREE.DodecahedronGeometry(s,0), rock, rnd(42,74), rnd(0,28), rnd(-30,30), g);
+    m.scale.y = rnd(1.2,2.4); m.rotation.set(rnd(0,3),rnd(0,3),rnd(0,3));
+  }
+  mesh(BG(30,40,70), rock, 62,20,0, g);
+  fallTex = canvasTex(128,512,(c,w,h) => {
+    c.fillStyle = 'rgba(190,225,255,.55)'; c.fillRect(0,0,w,h);
+    for (let i = 0; i < 90; i++){ c.fillStyle = `rgba(255,255,255,${rnd(.2,.8)})`; c.fillRect(rnd(0,w), rnd(0,h), rnd(1,4), rnd(30,140)); }
+  });
+  fallTex.repeat.set(1,2);
+  const sheet = new THREE.Mesh(new THREE.PlaneGeometry(14,36), new THREE.MeshBasicMaterial({ map:fallTex, transparent:true, opacity:.9, side:THREE.DoubleSide, depthWrite:false, fog:true }));
+  sheet.position.set(26,18,0); sheet.rotation.y = -Math.PI/2; g.add(sheet);
+  const pond = new THREE.Mesh(new THREE.CircleGeometry(17,40), new THREE.MeshStandardMaterial({ map:riverTex || null, color:0x2a86d0, roughness:.12, metalness:.5 }));
+  pond.rotation.x = -Math.PI/2; pond.position.set(14,.07,0); g.add(pond);
+  for (let i = 0; i < 24; i++){ const a = i/24*Math.PI*2; mesh(new THREE.DodecahedronGeometry(rnd(.8,1.8),0), rock, 14+Math.cos(a)*17, .5, Math.sin(a)*17, g); }
+  const pts = [], N = 90; const pos = new Float32Array(N*3);
+  for (let i = 0; i < N; i++){ pos[i*3] = 20+rnd(-6,6); pos[i*3+1] = rnd(0,10); pos[i*3+2] = rnd(-8,8); }
+  const mg = new THREE.BufferGeometry(); mg.setAttribute('position', new THREE.BufferAttribute(pos,3));
+  const mt = canvasTex(64,64,(c,w,h) => { const gr = c.createRadialGradient(32,32,2,32,32,30); gr.addColorStop(0,'rgba(255,255,255,.9)'); gr.addColorStop(1,'rgba(255,255,255,0)'); c.fillStyle = gr; c.fillRect(0,0,w,h); });
+  mist = new THREE.Points(mg, new THREE.PointsMaterial({ map:mt, size:11, transparent:true, opacity:.5, depthWrite:false }));
+  g.add(mist);
+  updaters.push(dt => {
+    fallTex.offset.y += dt*1.9;
+    const a = mist.geometry.attributes.position;
+    for (let i = 0; i < N; i++){ let y = a.getY(i) + dt*(2+(i%5)*.6); if (y > 14){ y = 0; a.setX(i, 20+rnd(-6,6)); a.setZ(i, rnd(-8,8)); } a.setY(i,y); }
+    a.needsUpdate = true;
+  });
+}
+function makeLabel(text){
+  const t = canvasTex(512,128,(c,w,h) => { c.fillStyle = '#b3122b'; c.fillRect(0,0,w,h); c.strokeStyle = '#ffd36b'; c.lineWidth = 8; c.strokeRect(6,6,w-12,h-12); c.fillStyle = '#fff'; c.font = 'bold 64px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(text, w/2, h/2+4); });
+  t.wrapS = t.wrapT = THREE.ClampToEdgeWrapping; return t;
+}
+function buildPavilion(z){
+  const g = new THREE.Group(); g.position.set(0,0,z); scene.add(g);
+  const white = M(0xf4efe6,.6), roof = M(0x9b2335,.7), glow = M(0xffd27a,.3,0,{ emissive:0xffb347, emissiveIntensity:1.4 });
+  mesh(CG(10,10.6,.6,32), M(0xb9ab98,.8), 0,.3,0, g);
+  for (let i = 0; i < 8; i++){ const a = i/8*Math.PI*2; mesh(CG(.32,.38,6,12), white, Math.cos(a)*8, 3.6, Math.sin(a)*8, g); }
+  mesh(new THREE.ConeGeometry(11.5,4.5,32), roof, 0,8.9,0, g); mesh(CG(10.6,10.6,.4,32), white, 0,6.7,0, g);
+  mesh(CG(1.7,1.7,.12,24), M(0xffffff,.9), 0,1.45,0, g);
+  mesh(CG(.15,.15,1.1,8), white, 0,.95,0, g);
+  [[-2.4,0],[2.4,0]].forEach(([x,zz]) => { mesh(BG(.9,.12,.9), M(0x5c2c16), x,.9,zz, g); mesh(BG(.9,1,.12), M(0x5c2c16), x,1.4,zz+(x<0?-.45:.45), g); });
+  [-.7,.7].forEach(x => { mesh(CG(.09,.09,.55,8), M(0xfff5dc), x,1.75,0, g, false); mesh(SG(.07,8), glow, x,2.1,0, g, false); const l = new THREE.PointLight(0xffb347,0,16); l.position.set(x,2.4,0); g.add(l); lanterns.push(l); });
+  const vase = mesh(CG(.2,.14,.4,10), M(0x3b6ea5,.3), 0,1.7,.55, g);
+  for (let i = 0; i < 9; i++) mesh(SG(.14,8), M(i%2?0xd62839:0xff4d6d,.6), rnd(-.3,.3),2.0+rnd(0,.25),.55+rnd(-.25,.25), g);
+  for (let i = 0; i < 28; i++){ const a = i/28*Math.PI*2; mesh(SG(.14,8), glow, Math.cos(a)*10.6, 6.55, Math.sin(a)*10.6, g, false); }
+  [-1,1].forEach(s => { const l = new THREE.PointLight(0xffa24d,0,28); l.position.set(s*6,5,6); g.add(l); lanterns.push(l); });
+  const fz = z + 16, pole = M(0xe8e8e8,.4,.5);
+  [-9,9].forEach(x => mesh(CG(.18,.18,9,8), pole, x,4.5,fz, scene));
+  const ban = new THREE.Mesh(new THREE.PlaneGeometry(18,2.6), new THREE.MeshBasicMaterial({ map:makeLabel('FINISH'), side:THREE.DoubleSide }));
+  ban.position.set(0,8,fz); scene.add(ban);
+  const arch = M(0x2f9e44,.9); for (let i = 0; i < 40; i++){ const a = i/40*Math.PI; mesh(SG(.35,8), i%3?arch:M(0xff6b81,.7), Math.cos(a)*9, 4.2+Math.sin(a)*4.8-0, fz+.6, scene, false); }
+}
+function buildScenery(){
+  const d = new THREE.Object3D(), col = new THREE.Color(), pts = [];
+  for (let i = 0; i < 1150; i++){
+    const side = Math.random() < .5 ? 1 : -1, x = side > 0 ? rnd(15,130) : -rnd(15,36), z = -rnd(10, LEN+70);
+    if (Math.abs(z - WORLD.river) < 24) continue;
+    if (x > 18 && x < 110 && Math.abs(z - WORLD.fall) < 50) continue;
+    if (z < -LEN+80 && Math.abs(x) < 34) continue;
+    pts.push([x, z, rnd(.8,1.9), Math.random()]);
+  }
+  const n = pts.length;
+  const trunk = new THREE.InstancedMesh(CG(.22,.4,3,6), M(0x5a3b22,.95), n);
+  const c1 = new THREE.InstancedMesh(new THREE.ConeGeometry(2.3,5,8), M(0x2d6a32,.9), n);
+  const c2 = new THREE.InstancedMesh(new THREE.ConeGeometry(1.7,4,8), M(0x2d6a32,.9), n);
+  pts.forEach(([x,z,s,r], i) => {
+    d.rotation.set(0,r*6,0); d.scale.setScalar(s);
+    d.position.set(x,1.5*s,z); d.updateMatrix(); trunk.setMatrixAt(i,d.matrix);
+    d.position.y = 3.8*s; d.updateMatrix(); c1.setMatrixAt(i,d.matrix);
+    d.position.y = 6.2*s; d.scale.setScalar(s*.82); d.updateMatrix(); c2.setMatrixAt(i,d.matrix);
+    col.setHSL(.27+r*.08, .55, .17+r*.12); c1.setColorAt(i,col); c2.setColorAt(i,col);
+  });
+  [trunk,c1,c2].forEach(m => { m.castShadow = true; m.receiveShadow = true; scene.add(m); });
+
+  const bushN = 480, bush = new THREE.InstancedMesh(SG(1,8), M(0x3b8a3e,.95), bushN);
+  for (let i = 0; i < bushN; i++){
+    const side = Math.random() < .5 ? 1 : -1, x = side*rnd(9,48), z = -rnd(5, LEN+30); if (Math.abs(z-WORLD.river) < 22) { d.position.set(0,-50,0); } else d.position.set(x,.5,z);
+    d.rotation.set(0,Math.random()*3,0); d.scale.set(rnd(.8,1.8),rnd(.6,1.2),rnd(.8,1.8)); d.updateMatrix(); bush.setMatrixAt(i,d.matrix);
+    col.setHSL(.25+rnd(0,.1),.5,.2+rnd(0,.12)); bush.setColorAt(i,col);
+  }
+  bush.castShadow = true; scene.add(bush);
+
+  const gN = 2300, grass = new THREE.InstancedMesh(new THREE.ConeGeometry(.09,.7,3), M(0x4a9e46,1), gN);
+  for (let i = 0; i < gN; i++){
+    d.position.set(rnd(-45,45), .3, -rnd(0,LEN+40)); d.rotation.set(rnd(-.2,.2),Math.random()*3,rnd(-.2,.2)); d.scale.set(1,rnd(.6,1.6),1); d.updateMatrix(); grass.setMatrixAt(i,d.matrix);
+    col.setHSL(.24+rnd(0,.1),.55,.25+rnd(0,.15)); grass.setColorAt(i,col);
+  }
+  scene.add(grass);
+  const fN = 700, flw = new THREE.InstancedMesh(SG(.14,6), M(0xffffff,.6), fN), pal = [0xff5d8f,0xffd93d,0xffffff,0xb784f5,0xff8c42];
+  for (let i = 0; i < fN; i++){
+    d.position.set(rnd(-30,30), .22, -rnd(0,LEN*.45)); d.rotation.set(0,0,0); d.scale.setScalar(rnd(.8,1.4)); d.updateMatrix(); flw.setMatrixAt(i,d.matrix);
+    col.setHex(pal[i%pal.length]); flw.setColorAt(i,col);
+  }
+  scene.add(flw);
+  const rN = 160, rocks = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1,0), M(0x7a7a7a,.95,0,{ flatShading:true }), rN);
+  for (let i = 0; i < rN; i++){
+    const s = rnd(.5,2.2); d.position.set((Math.random()<.5?-1:1)*rnd(10,40), s*.4, -rnd(0,LEN)); d.rotation.set(rnd(0,3),rnd(0,3),rnd(0,3)); d.scale.set(s,s*.7,s); d.updateMatrix(); rocks.setMatrixAt(i,d.matrix);
+  }
+  rocks.castShadow = true; scene.add(rocks);
+
+  const mtn = M(0x56687a,.95,0,{ flatShading:true }), snow = M(0xf5f8ff,.7,0,{ flatShading:true });
+  for (let i = 0; i < 26; i++){
+    const h = rnd(80,170), r = h*.55, x = (i%2?1:-1)*rnd(190,300) + (i%2?60:-60), z = -i*95;
+    mesh(new THREE.ConeGeometry(r,h,7), mtn, x,h/2-4,z, scene);
+    mesh(new THREE.ConeGeometry(r*.34,h*.3,7), snow, x,h*.86-4,z, scene, false);
+  }
+  const cm = new THREE.MeshBasicMaterial({ color:0xffffff, transparent:true, opacity:.92 }); cloudMat = cm;
+  for (let i = 0; i < 26; i++){
+    const c = new THREE.Group();
+    for (let j = 0; j < 5; j++){ const s = mesh(SG(rnd(10,20),8), cm, j*rnd(12,18)-30, rnd(-2,4), rnd(-6,6), c, false); s.scale.y = .55; }
+    c.position.set(rnd(-400,400), rnd(90,150), -rnd(0,LEN)); scene.add(c); clouds.push(c);
+  }
+}
+
+/* ===================== SCENE ===================== */
+function init3D(){
+  scene = new THREE.Scene();
+  scene.fog = new THREE.FogExp2(0xbfe3f5, 0.0024);
+  camera = new THREE.PerspectiveCamera(74, innerWidth/innerHeight, .1, 3200);
+  const mobileDevice = matchMedia('(max-width: 800px), (pointer: coarse)').matches;
+  renderer = new THREE.WebGLRenderer({ antialias:!mobileDevice, powerPreference:'high-performance', alpha:false, stencil:false, depth:true });
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, mobileDevice ? 1.35 : 1.75));
+  renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.08;
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  $('canvas-container').appendChild(renderer.domElement);
+
+  sky = new THREE.Mesh(new THREE.SphereGeometry(1500,32,16), new THREE.ShaderMaterial({
+    side:THREE.BackSide, depthWrite:false, fog:false,
+    uniforms:{ top:{value:new THREE.Color()}, bot:{value:new THREE.Color()} },
+    vertexShader:'varying vec3 vP;void main(){vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:'uniform vec3 top;uniform vec3 bot;varying vec3 vP;void main(){float h=clamp(normalize(vP).y,0.,1.);gl_FragColor=vec4(mix(bot,top,pow(h,.55)),1.);}'
+  }));
+  sky.frustumCulled = false; scene.add(sky);
+  sunMesh = new THREE.Mesh(SG(28,16), new THREE.MeshBasicMaterial({ color:0xfff1c1, fog:false })); sunMesh.frustumCulled = false; scene.add(sunMesh);
+  sunGlow = new THREE.Mesh(SG(70,16), new THREE.MeshBasicMaterial({ color:0xffd9a0, transparent:true, opacity:.25, fog:false, depthWrite:false })); sunGlow.frustumCulled = false; scene.add(sunGlow);
+
+  hemiLight = new THREE.HemisphereLight(0xe0f4ff, 0x2d6a32, .8); scene.add(hemiLight);
+  dirLight = new THREE.DirectionalLight(0xfff3d6, 1.2); dirLight.castShadow = true;
+  dirLight.shadow.mapSize.set(mobileDevice ? 1024 : 1536, mobileDevice ? 1024 : 1536); dirLight.shadow.bias = -.0004;
+  const sc = dirLight.shadow.camera; sc.near = 1; sc.far = 260; sc.left = sc.bottom = -50; sc.right = sc.top = 50;
+  scene.add(dirLight); scene.add(dirLight.target);
+
+  const groundTex = canvasTex(256,256,(c,w,h) => {
+    c.fillStyle = '#2f6e34'; c.fillRect(0,0,w,h);
+    for (let i = 0; i < 3500; i++){ c.fillStyle = Math.random() > .5 ? 'rgba(86,160,70,.4)' : 'rgba(22,58,26,.4)'; c.fillRect(Math.random()*w, Math.random()*h, 2, rnd(3,6)); }
+  });
+  groundTex.repeat.set(110, 330);
+  const ground = new THREE.Mesh(new THREE.PlaneGeometry(550, LEN+700), new THREE.MeshStandardMaterial({ map:groundTex, roughness:.95 }));
+  ground.rotation.x = -Math.PI/2; ground.position.z = -(LEN+300)/2 + 150; ground.receiveShadow = true; scene.add(ground);
+  const pathTex = canvasTex(128,128,(c,w,h) => { c.fillStyle = '#8a6a45'; c.fillRect(0,0,w,h); for (let i = 0; i < 700; i++){ c.fillStyle = `rgba(${Math.random()<.5?'60,42,25':'170,140,100'},.35)`; c.fillRect(Math.random()*w,Math.random()*h,2,2); } });
+  pathTex.repeat.set(2, LEN/8);
+  const path = new THREE.Mesh(new THREE.PlaneGeometry(9, LEN+200), new THREE.MeshStandardMaterial({ map:pathTex, roughness:1 }));
+  path.rotation.x = -Math.PI/2; path.position.set(0,.03,-LEN/2); path.receiveShadow = true; scene.add(path);
+
+  const lakeTex = canvasTex(256,256,(c,w,h) => { c.fillStyle = '#1b6fb5'; c.fillRect(0,0,w,h); for (let i = 0; i < 120; i++){ c.strokeStyle = `rgba(255,255,255,${rnd(.05,.25)})`; c.beginPath(); const x = rnd(0,w), y = rnd(0,h); c.moveTo(x,y); c.lineTo(x+rnd(10,40),y); c.stroke(); } });
+  lakeTex.repeat.set(10, 120);
+  const lake = new THREE.Mesh(new THREE.PlaneGeometry(170, LEN+300), new THREE.MeshStandardMaterial({ map:lakeTex, roughness:.15, metalness:.4 }));
+  lake.rotation.x = -Math.PI/2; lake.position.set(-125,.04,-LEN/2); scene.add(lake); updaters.push(dt => lakeTex.offset.y += dt*.01);
+
+  buildScenery(); buildBridgeAndRiver(WORLD.river); buildWaterfall(WORLD.fall); buildPavilion(WORLD.finish);
+  setupObstacles();
+
+  sabitGroup = createHorseAndRider(0x161618, true, 'Sabit');
+  riyaGroup  = createHorseAndRider(0xf5f6f8, false, 'Riya');
+  sabitGroup.position.set(1.6,0,0); riyaGroup.position.set(-1.6,0,0);
+  scene.add(sabitGroup, riyaGroup);
+  playerGroup = selectedChar === 'Sabit' ? sabitGroup : riyaGroup;
+  remoteGroup = selectedChar === 'Sabit' ? riyaGroup : sabitGroup;
+  remoteTarget.x = remoteGroup.position.x; remoteTarget.z = 0;
+  updateDay(0); updateCamera(1, true);
+}
+function setupObstacles(){
+  const tiger = makeTiger(); tiger.position.set(3.5,0,WORLD.tiger); scene.add(tiger); tigerEnemy=tiger;
+  const eleph = makeElephant(); eleph.position.set(-4,0,WORLD.elephant); scene.add(eleph); elephantEnemy=eleph;
+  const snake = makeSnake(); snake.position.set(0,0,WORLD.snake); scene.add(snake);
+  let tigerChasing=false,elephantAngry=false;
+  const activateHazard = (id) => {
+    if(id==='tiger'&&!tigerChasing&&tigerEnemy&&tigerEnemy.visible){setStatus('TIGER ATTACK! Gallop and escape before it catches you!');sfxRoar();vibrate([250,100,350]);tigerChasing=true;}
+    if(id==='elephant'&&!elephantAngry&&elephantEnemy&&elephantEnemy.visible){setStatus('ANGRY ELEPHANT! It is charging — turn sharply and escape!');sfxTrumpet();vibrate([180,80,220]);elephantAngry=true;}
+    if(id==='snake'){setStatus('COBRA STRIKE! Jump now and steer around the snake!');sfxHiss();sfxNeigh(.8);vibrate([60,40,60,40,120]);isStopped=true;setTimeout(()=>{isStopped=false;},650);}
+    if(id==='bridge'){setStatus('BROKEN BRIDGE AHEAD! Stay in the middle and jump over each missing plank.');sfxCreak();vibrate([80,60,80]);}
+    if(id==='waterfall'){setStatus('A huge waterfall thunders beside the trail!');vibrate(120);}
+  };
+  window.applyNetworkHazard = activateHazard;
+  const register = (id,pos,r) => obstacles.push({id,pos,r,done:false,fn(){
+    // The host owns hazard timing so both screens receive the same event exactly once.
+    if(isMultiplayer&&!isHost)return;
+    activateHazard(id);
+    if(isMultiplayer&&conn&&conn.open)conn.send({type:'hazard',id});
+  }});
+  register('tiger',tiger.position,13);
+  register('elephant',eleph.position,12);
+  register('snake',snake.position,7);
+  register('bridge',new THREE.Vector3(0,0,WORLD.river),20);
+  register('waterfall',new THREE.Vector3(26,0,WORLD.fall),90);
+  updaters.push((dt, t) => {
+    tiger.userData.update(t,tigerChasing);
+    const targets = isMultiplayer && remoteGroup ? [playerGroup,remoteGroup] : [playerGroup];
+    const nearestTarget = animal => targets.reduce((best,g) => {
+      const d=Math.hypot(g.position.x-animal.position.x,g.position.z-animal.position.z);
+      return !best||d<best.distance?{group:g,distance:d}:best;
+    },null);
+    const tigerTarget = nearestTarget(tiger);
+    if(tigerChasing&&tiger.visible&&tigerTarget){
+      const chaseTarget=tigerTarget.group;
+      const dx=chaseTarget.position.x-tiger.position.x,dz=chaseTarget.position.z-tiger.position.z,d=Math.hypot(dx,dz)||1;
+      tiger.position.x+=dx/d*dt*10;tiger.position.z+=dz/d*dt*10;
+      if(d<3.4&&gameActive&&(!isMultiplayer||isHost)){
+        gameActive=false;
+        const title='Caught by the tiger!',message='<p>The tiger caught the horses. Gallop away as soon as you hear its roar.</p>';
+        if(isMultiplayer&&conn&&conn.open)conn.send({type:'fail',title,message});
+        showModal(title,message,'Restart Adventure',()=>location.reload());
+      }
+      if(d>75)tigerChasing=false;
+    }
+    eleph.userData.update(t);
+    const elephantTarget = nearestTarget(eleph);
+    if(elephantAngry&&eleph.visible&&elephantTarget){
+      const chaseTarget=elephantTarget.group;
+      const dx=chaseTarget.position.x-eleph.position.x,dz=chaseTarget.position.z-eleph.position.z,d=Math.hypot(dx,dz)||1;
+      eleph.position.x+=dx/d*dt*7;eleph.position.z+=dz/d*dt*7;
+      if(d<3.8&&gameActive&&(!isMultiplayer||isHost)){
+        gameActive=false;
+        const title='Trampled by the elephant!',message='<p>The elephant charged. Keep your distance and ride around it.</p>';
+        if(isMultiplayer&&conn&&conn.open)conn.send({type:'fail',title,message});
+        showModal(title,message,'Restart Adventure',()=>location.reload());
+      }
+      if(d>65)elephantAngry=false;
+    }
+    snake.userData.update(t);
+  });
+}
+
+/* ===================== DAY / NIGHT (the 4th dimension: time) ===================== */
+const cTopA = new THREE.Color(0x2f7fd8), cTopB = new THREE.Color(0x2a2d6a), cBotA = new THREE.Color(0xbfe3f5), cBotB = new THREE.Color(0xff9a5c);
+const cSunA = new THREE.Color(0xfff3d6), cSunB = new THREE.Color(0xff8a3d), cCloudB = new THREE.Color(0xffc9a0);
+function updateDay(p){
+  const el = THREE.MathUtils.lerp(58, 5, p) * Math.PI / 180;
+  sunDir.set(.25, Math.sin(el), -Math.cos(el)).normalize();
+  sky.material.uniforms.top.value.lerpColors(cTopA, cTopB, p);
+  sky.material.uniforms.bot.value.lerpColors(cBotA, cBotB, p);
+  scene.fog.color.copy(sky.material.uniforms.bot.value);
+  dirLight.color.lerpColors(cSunA, cSunB, p); dirLight.intensity = THREE.MathUtils.lerp(1.25, .75, p);
+  hemiLight.intensity = THREE.MathUtils.lerp(.8, .42, p);
+  sunMesh.material.color.lerpColors(new THREE.Color(0xfff1c1), new THREE.Color(0xff7a2e), p);
+  cloudMat.color.lerpColors(new THREE.Color(0xffffff), cCloudB, p);
+  lanterns.forEach(l => l.intensity = Math.max(0, (p - .6) / .4) * 1.8);
+}
+
+/* ===================== GAME LOOP ===================== */
+function updateCamera(dt, snap){
+  const p=playerGroup.position,air=jumpTime>0,tgt=new THREE.Vector3(p.x*.88,p.y+4.7+(air?1.1:0),p.z+(controls.sprint?10.8:9.4));if(snap)camera.position.copy(tgt);else camera.position.lerp(tgt,1-Math.exp(-dt*5.5));camera.lookAt(p.x,p.y+1.55,p.z-(controls.sprint?6.2:5));
+}
+function updatePlayer(dt){
+  if (!gameActive || !playerGroup) return;
+  const p = playerGroup.position;
+  shotCooldown=Math.max(0,shotCooldown-dt);
+  let dx = 0, dz = 0;
+  if (!isStopped){
+    if(aimMode){
+      if(controls.left)playerGroup.rotation.y+=dt*1.65;
+      if(controls.right)playerGroup.rotation.y-=dt*1.65;
+      if(gyroEnabled&&Math.abs(tiltX)>.15)playerGroup.rotation.y-=tiltX*dt*1.2;
+      if(controls.up)dz-=1;if(controls.down)dz+=1;
+    }else{
+      if (controls.left) dx -= 1; if (controls.right) dx += 1; if (controls.up) dz -= 1; if (controls.down) dz += 1;
+      if (gyroEnabled){ if (Math.abs(tiltX) > .15) dx += tiltX; if (Math.abs(tiltY) > .15) dz += tiltY; }
+    }
+  }
+  const bridgeOffset=p.z-WORLD.river;onBridge=Math.abs(p.x)<3.2&&Math.abs(bridgeOffset)<10;
+  jumpCooldown=Math.max(0,jumpCooldown-dt);if(controls.jump&&jumpCooldown<=0&&!isStopped){jumpTime=.72;jumpCooldown=.9;controls.jump=false;sfxCreak();vibrate(35);}if(jumpTime>0)jumpTime=Math.max(0,jumpTime-dt);
+  const brokenDeck=onBridge&&(Math.abs(bridgeOffset-3.4)<0.72||Math.abs(bridgeOffset+3.32)<0.72);
+  if(brokenDeck&&jumpTime<=0&&!inWater&&p.y<1.05){
+    setStatus('Missing bridge plank! Jump over the gap. Returning to the safe edge…');sfxCreak();vibrate([100,70,180]);
+    p.z=WORLD.river+(bridgeOffset>0?6.2:-5.4);p.x=THREE.MathUtils.clamp(p.x,-1.2,1.2);
+    if(isMultiplayer&&conn&&conn.open)conn.send({type:'bridge-fail',actor:selectedChar});
+    isStopped=true;setTimeout(()=>{isStopped=false;},750);
+  }
+  const wasWater = inWater;
+  inWater = !onBridge && Math.abs(p.z - WORLD.river) < 8.6;
+  if (inWater && !wasWater){ setStatus('Splash! Deep water slows the horse — use the bridge.'); sfxSplash(); vibrate(100); }
+  speedMul = inWater ? .38 : 1;
+  const len = Math.hypot(dx, dz), speed = BASE_SPEED * (controls.sprint ? 1.5 : 1) * speedMul;
+  let moving = false;
+  if (len > .05){
+    moving = true; if (len > 1){ dx /= len; dz /= len; }
+    p.x = Math.max(-22, Math.min(22, p.x + dx*speed*dt)); p.z += dz*speed*dt; if (p.z > 6) p.z = 6;
+    playerGroup.rotation.y += (Math.atan2(-dx, -dz) - playerGroup.rotation.y) * Math.min(1, dt*10);
+    gallopPhase += dt * (controls.sprint ? 18 : 13); animateHorseAndRider(playerGroup, gallopPhase);
+    stepTimer -= dt; if (stepTimer <= 0){ sfxHoof(); stepTimer = controls.sprint ? .2 : .29; }
+  }
+  const jumpY=jumpTime>0?Math.sin((jumpTime/.72)*Math.PI)*2.15:0;const ty=(onBridge?.5:(inWater?-.2:0))+jumpY;p.y+=(ty-p.y)*Math.min(1,dt*14);
+  if(!isMultiplayer||isHost)obstacles.forEach(o => {
+    const dLocal = Math.hypot(p.x - o.pos.x, p.z - o.pos.z);
+    const rp = isMultiplayer && remoteGroup ? remoteGroup.position : null;
+    const dRemote = rp ? Math.hypot(rp.x - o.pos.x, rp.z - o.pos.z) : Infinity;
+    const d = Math.min(dLocal, dRemote);
+    if (!o.done && d < o.r){ o.done = true; o.fn(); }
+    if (o.solid && dLocal < o.solid){ const k = o.solid / (dLocal || .01); p.x = o.pos.x + (p.x - o.pos.x)*k; p.z = o.pos.z + (p.z - o.pos.z)*k; p.x = Math.max(-22, Math.min(22, p.x)); }
+  });
+  netSendTimer -= dt;
+  if (conn && conn.open && netSendTimer <= 0){
+    conn.send({type:'move',x:p.x,y:p.y,z:p.z,ry:playerGroup.rotation.y,moving,jumping:jumpTime>0,level:currentLevel});if(isHost&&performance.now()-lastNetState>500){conn.send({type:'world',level:currentLevel,time:gameTimer});lastNetState=performance.now();}netSendTimer=1/15;
+  }
+  checkChapters();
+  const slowerRiderZ = isMultiplayer && isHost && remoteGroup ? Math.max(p.z,remoteGroup.position.z) : p.z;
+  const nextLevel=slowerRiderZ>-900?1:(slowerRiderZ>-1800?2:3);
+  if((!isMultiplayer||isHost)&&nextLevel!==currentLevel&&!levelTransitionLock){currentLevel=nextLevel;gameTimer=180;levelTransitionLock=true;setTimeout(()=>{levelTransitionLock=false;},1500);sfxWin();vibrate([80,60,80]);if(conn&&conn.open)conn.send({type:'level',level:currentLevel,time:180});showStory(`LEVEL ${currentLevel} · ${['','Forest Escape','Mountain Rush','The Last Promise'][currentLevel]}`,'New trail discovered! You have three minutes for this stage. Stay together and watch the path.',4500);}
+  const bothAtFinish = !isMultiplayer || !isHost || !remoteGroup || remoteGroup.position.z < WORLD.finish+14;
+  if(p.z<WORLD.finish+14&&bothAtFinish&&gameActive&&(!isMultiplayer||isHost)){finishGame(false);if(conn&&conn.open)conn.send({type:'win'});}
+  const prog=Math.min(1,-p.z/LEN);$('level-hud').innerText=`LEVEL ${currentLevel} / 3 · ${['','FOREST ESCAPE','MOUNTAIN RUSH','THE LAST PROMISE'][currentLevel]}`;
+  $('dist').innerText = `Distance: ${Math.max(0, Math.round(-p.z))} / ${LEN} m`;
+  updateDay(prog);
+}
+function updateRemote(dt){
+  if (!remoteGroup) return;
+  const p = remoteGroup.position; remotePrev.copy(p);
+  if (isMultiplayer){
+    const k = Math.min(1, dt*10);
+    p.x += (remoteTarget.x - p.x)*k; p.y += (remoteTarget.y - p.y)*k; p.z += (remoteTarget.z - p.z)*k;
+    const angleDelta = Math.atan2(Math.sin(remoteTarget.ry - remoteGroup.rotation.y), Math.cos(remoteTarget.ry - remoteGroup.rotation.y));
+    remoteGroup.rotation.y += angleDelta*k;
+  } else {
+    const pp = playerGroup.position, side = selectedChar === 'Sabit' ? -3 : 3;
+    const tx = Math.max(-22, Math.min(22, pp.x + side)), tz = pp.z + 2.2, k = Math.min(1, dt*2.2);
+    p.x += (tx - p.x)*k; p.z += (tz - p.z)*k; p.y += (pp.y - p.y)*k;
+    remoteGroup.rotation.y += (playerGroup.rotation.y - remoteGroup.rotation.y)*Math.min(1,dt*4);
+  }
+  if (p.distanceTo(remotePrev) > .01 || remoteTarget.moving){ remoteGroup.userData.animTime += dt*13; animateHorseAndRider(remoteGroup, remoteGroup.userData.animTime); }
+}
+function finishGame(fromPartner){
+  if(!gameActive)return;
+  gameActive = false; sfxWin(); vibrate([200,100,200,100,400]);
+  if (!fromPartner && !isMultiplayer) {}
+  setTimeout(() => showModal('Epilogue · The Lanterns Glow',
+    `<p>As the sun melts into the lake, <b>Sabit</b> and <b>Riya</b> ride into the Lakeview Pavilion. Hundreds of lanterns light up the evening sky.</p>
+     <div style="font-size:54px;text-align:center;animation:bouquetPop 1.1s ease-out both">💐🌹💐</div><p>Sabit steps down from his horse beneath the lanterns and gently gives Riya a beautiful bouquet of red roses. She smiles as the waterfall glitters in the distance.</p>
+     <p style="color:#ffdd59">Sabit: "Happy anniversary, Riya. I'd cross a thousand valleys for you."<br>Riya: "And I'd ride beside you through every one."</p>
+     <p>Congratulations! Sabit and Riya completed the valley ride with ${Math.max(0,Math.floor(gameTimer/60))}m ${Math.floor(gameTimer%60)}s remaining.</p>`,
+    'Ride Again', () => location.reload()), 1200);
+}
+function updateNameTag(group, id){
+  const el = $(id); if (!group || !el || !camera) return;
+  const v = new THREE.Vector3(group.position.x, group.position.y + 3.45, group.position.z).project(camera);
+  if (v.z > 1){ el.style.display = 'none'; return; }
+  el.style.display = 'block'; el.style.left = ((v.x*.5+.5)*innerWidth) + 'px'; el.style.top = ((-v.y*.5+.5)*innerHeight) + 'px';
+}
+function animate(){
+  requestAnimationFrame(animate);
+  const rawDt = clock.getDelta(), dt = Math.min(rawDt, .05), t = clock.elapsedTime;
+  if (gameActive){
+    updatePlayer(dt);
+    birdTimer -= dt; if (birdTimer <= 0){ sfxBird(); birdTimer = 4 + Math.random()*5; }
+    neighTimer -= dt; if (neighTimer <= 0){ sfxNeigh(.6); neighTimer = 12 + Math.random()*8; }
+    if(!isMultiplayer||isHost)gameTimer-=dt;
+    const m=Math.max(0,Math.floor(gameTimer/60)),s=Math.max(0,Math.floor(gameTimer%60));$('timer').innerText=`Level ${currentLevel} · ${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    if (gameTimer <= 0 && (!isMultiplayer||isHost)){
+      gameActive = false;
+      const title='Time is up',message=`<p>Level ${currentLevel} time ran out. The trail is still waiting for Sabit and Riya.</p>`;
+      if(isMultiplayer&&conn&&conn.open)conn.send({type:'fail',title,message});
+      showModal(title,message,'Restart Adventure',()=>location.reload());
+    }
+  }
+  updateRemote(dt);
+  updaters.forEach(u => u(dt, t));
+  clouds.forEach(c => { c.position.x += dt*3; if (c.position.x > 450) c.position.x = -450; });
+  setAmbient(dt);
+  const p = playerGroup.position;
+  sky.position.copy(camera.position);
+  sunMesh.position.copy(camera.position).addScaledVector(sunDir, 1100); sunGlow.position.copy(sunMesh.position);
+  dirLight.position.copy(p).addScaledVector(sunDir, 90); dirLight.target.position.copy(p);
+  const fovT=68+(controls.sprint&&controls.up?9:0)+(jumpTime>0?2:0); camera.fov += (fovT - camera.fov)*Math.min(1,dt*4); camera.updateProjectionMatrix();
+  updateCamera(dt, false);
+  updateNameTag(sabitGroup, 'tag-sabit'); updateNameTag(riyaGroup, 'tag-riya');
+  renderer.render(scene,camera);fpsFrames++;fpsElapsed+=rawDt;if(fpsElapsed>=1){const fps=Math.round(fpsFrames/fpsElapsed);$('fps-hud').innerText=`FPS: ${fps}`;const touch=matchMedia('(pointer: coarse)').matches,cap=touch?1.35:1.75;if(fps<48&&renderer.getPixelRatio()>.8)renderer.setPixelRatio(Math.max(.8,renderer.getPixelRatio()-.1));else if(fps>58&&renderer.getPixelRatio()<cap)renderer.setPixelRatio(Math.min(cap,renderer.getPixelRatio()+.025));fpsFrames=0;fpsElapsed=0;}
+}
+addEventListener('resize', () => {
+  if (!camera || !renderer) return;
+  camera.aspect = innerWidth/innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(innerWidth, innerHeight); renderer.setPixelRatio(Math.min(devicePixelRatio || 1, matchMedia('(max-width: 800px), (pointer: coarse)').matches ? 1.35 : 1.75));
+});
+</script>
+</body>
+</html>
+
 #modal h2{color:#ffb347;margin:0 0 10px}#modal p{font-size:14px;color:#dfe6f0;margin:8px 0}
 input,button{padding:11px 14px;margin:6px 0;border-radius:10px;border:none;font-size:15px;width:100%}
 input{background:#1e2430;color:#fff;border:1px solid #3a4458;user-select:text}
